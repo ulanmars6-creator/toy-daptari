@@ -6,7 +6,7 @@
  * 断网时照常记账，待上传列表保存在本机，联网后自动补传。 */
 var K_SYNC = 'td-sync';
 var KINDS = ['toys', 'gifts', 'ups'];
-var PUSH_N = 50, OVERLAP = 60000 * 1000; // 每次上传 50 条；拉取时往回多拉 1 分钟，防止并发写入时漏掉
+var PUSH_N = 20, OVERLAP = 60000 * 1000; // 每次上传 20 条（云函数免费套餐最长只能跑 3 秒）；拉取时往回多拉 1 分钟，防止并发写入时漏掉
 
 var S = { cursor: 0, dirty: {}, at: 0, started: false };
 var shadow = {};      // 记录键 → 上次保存时的内容（不含 mt），用来找出改动

@@ -18,8 +18,10 @@ async function getUser(openid) {
 
 /** 查最近 3 天内未确认的订单；查到已支付就补记（推送丢失时的兜底） */
 async function settlePending(appid, openid) {
+  const t0 = Date.now();
   const pend = await orders.where({ openid, status: 'pending' }).orderBy('createdAt', 'desc').limit(3).get().catch(() => ({ data: [] }));
   for (const o of pend.data) {
+    if (Date.now() - t0 > 1200) break; // 云函数最长只能跑 3 秒：剩下的订单留到下次查
     const age = Date.now() - new Date(o.createdAt).getTime();
     try {
       const r = await X.queryOrder(appid, openid, o._id);

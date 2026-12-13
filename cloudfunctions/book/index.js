@@ -5,7 +5,7 @@
  *   mt   记录在手机上最后修改的时间（毫秒），同一条记录以 mt 大的为准
  *   del  true 表示已删除（保留一条“删除标记”，别的手机同步时也会删掉）
  *   sv   服务器写入序号，用来增量拉取
- * action 'push'  { recs: [{ k, id, mt, del, d }] }   上传本机改动（每次最多 50 条）
+ * action 'push'  { recs: [{ k, id, mt, del, d }] }   上传本机改动（每次最多 20 条：免费套餐云函数最长只能跑 3 秒）
  * action 'pull'  { since, skip }                     拉取 sv >= since 的记录，跳过 skip 里已经拿到的（每次最多 200 条，more=true 时继续拉）
  *                 两批上传可能落在同一毫秒、sv 相同，所以分页时用 since + skip 接着拉，不会在页边界漏掉
  * action 'wipe'                                      删除自己在云端的全部记录
@@ -17,7 +17,7 @@ const _ = db.command;
 const recs = db.collection('records');
 
 const KINDS = ['toys', 'gifts', 'ups'];
-const PUSH_MAX = 50, PULL_MAX = 200, REC_MAX = 20000; // 单条记录最多 2 万字符
+const PUSH_MAX = 20, PULL_MAX = 200, REC_MAX = 20000; // 单条记录最多 2 万字符
 
 async function isPaid(openid) {
   try { return !!(await db.collection('users').doc(openid).get()).data.paid; } catch (e) { return false; }

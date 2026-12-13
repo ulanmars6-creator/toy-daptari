@@ -22,7 +22,7 @@ const userSig = (sessionKey, body) => hmac(sessionKey, body);
 
 function request(method, url, body) {
   return new Promise((resolve, reject) => {
-    const req = https.request(url, { method, headers: body ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } : {}, timeout: 8000 }, (res) => {
+    const req = https.request(url, { method, headers: body ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } : {}, timeout: 2500 }, (res) => {
       let s = ''; res.setEncoding('utf8');
       res.on('data', (c) => { s += c; });
       res.on('end', () => { try { resolve(JSON.parse(s || '{}')); } catch (e) { reject(new Error('bad json: ' + s.slice(0, 200))); } });
