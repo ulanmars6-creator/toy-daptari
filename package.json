@@ -2,6 +2,6 @@
   "name": "toy-daptari-miniprogram",
   "private": true,
   "description": "托依礼金簿 微信小程序（本文件仅用于本地测试，不会上传到小程序包里）",
-  "scripts": { "test": "node tests/static.js && node tests/run.js && node tests/cloud.js" },
+  "scripts": { "test": "node tests/static.js && node tests/run.js && node tests/cloud.js && node tests/sync.js" },
   "devDependencies": { "htmlparser2": "^9.1.0" }
 }

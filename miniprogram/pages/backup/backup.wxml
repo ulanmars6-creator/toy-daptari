@@ -4,6 +4,11 @@
     <view>{{T.bkInfo}}</view>
     <text wx:if="{{paid}}" class="badge {{lb.cls}} mt">{{lb.text}}</text>
   </view>
+  <view wx:if="{{paid}}" class="card mt">
+    <text class="l">{{T.syncT}}</text>
+    <text class="badge {{sy.cls}} mt">{{sy.text}}</text>
+    <view class="btn ghost mt" bindtap="syncNow" hover-class="hov">{{T.syncNow}}</view>
+  </view>
   <view class="btn gold mb mt {{paid?'':'dis'}}" bindtap="expFile" hover-class="hov">{{T.exportJson}}</view>
   <view class="btn ghost mb {{paid?'':'dis'}}" bindtap="copyJson" hover-class="hov">{{T.copyJson}}</view>
   <view class="btn mb {{paid?'':'dis'}}" bindtap="impFile" hover-class="hov">{{T.importJson}}</view>
@@ -13,4 +18,5 @@
     <textarea class="in ta" maxlength="-1" value="{{paste}}" bindinput="pasteIn" placeholder="{{T.pastePh}}" placeholder-class="ph" style="direction:ltr;text-align:left"></textarea>
     <view class="btn ghost mt {{paid?'':'dis'}}" bindtap="impPaste" hover-class="hov">{{T.restore}}</view>
   </view>
+  <view wx:if="{{paid}}" class="btn mt mb danger" bindtap="wipe" hover-class="hov">{{T.wipeAll}}</view>
 </view>

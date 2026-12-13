@@ -215,8 +215,13 @@ var V = {
   },
 
   backup: function () {
-    var lb = C.getDB().settings.lastBackup;
-    return { title: t('bkT'), lb: { cls: lb ? 'ok' : 'owe', text: lb ? t('lastBk', C.fdate(lb)) : t('neverBk') } };
+    var lb = C.getDB().settings.lastBackup, s = require('./sync').status(), sy;
+    if (s.busy) sy = { cls: '', text: t('syncBusy') };
+    else if (s.err) sy = { cls: 'owe', text: t('syncErr') };
+    else if (s.pending) sy = { cls: 'owe', text: t('syncPending', s.pending) };
+    else if (s.at) { var d = new Date(s.at), p2 = function (n) { return (n < 10 ? '0' : '') + n; }; sy = { cls: 'ok', text: t('syncOk', C.fdate(d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate())) + ' ' + C.ltr(p2(d.getHours()) + ':' + p2(d.getMinutes()))) }; }
+    else sy = { cls: 'owe', text: t('syncNever') };
+    return { title: t('bkT'), lb: { cls: lb ? 'ok' : 'owe', text: lb ? t('lastBk', C.fdate(lb)) : t('neverBk') }, sy: sy };
   }
 };
 

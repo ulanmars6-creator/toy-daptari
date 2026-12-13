@@ -1,5 +1,11 @@
 const path=require('path');
 const ROOT=require('path').resolve(__dirname,'../miniprogram');
+const F=require('./fakedb');const CLOUD=F.makeDB();F.installSdk(CLOUD,()=>({OPENID:global.OPENID||'oDEV',APPID:'wxAPP'}));
+let bookMain=null;const bookCalls=[];
+function book(data){bookCalls.push(data.action);if(global.BOOK_DOWN)return Promise.reject(new Error('network'));
+ bookMain=bookMain||require(path.resolve(__dirname,'../cloudfunctions/book/index.js')).main;
+ CLOUD.DBS.users=CLOUD.DBS.users||{};CLOUD.DBS.users[global.OPENID||'oDEV']={paid:cloudPaid};
+ return bookMain(JSON.parse(JSON.stringify(data))).then(r=>({result:r}))}
 const log=[];let storage={};let platform='android';let cloudPaid=false;let payCalls=[];
 function mkWx(){return{
  env:{USER_DATA_PATH:require('os').tmpdir()+'/td-ud'},
@@ -17,7 +23,7 @@ function mkWx(){return{
  shareFileMessage:o=>{log.push(['shareFile',o.fileName]);global.SHARED=o.filePath;o.success&&o.success()},
  chooseMessageFile:o=>o.success({tempFiles:[{path:global.SHARED}]}),
  requestVirtualPayment:o=>{log.push(['requestVirtualPayment',o.mode,o.signData]);if(global.PAY_CANCEL){setTimeout(()=>o.fail({errCode:-2,errMsg:'requestVirtualPayment:fail cancel'}));return}cloudPaid=true;setTimeout(()=>o.success({}))},
- cloud:{init(){},callFunction:({name,data})=>{payCalls.push(data.action);
+ cloud:{init(){},callFunction:({name,data})=>{if(name==='book')return book(data);payCalls.push(data.action);
    if(data.action==='status')return Promise.resolve({result:{paid:cloudPaid}});
    if(data.action==='create'){log.push(['create',data.code]);return Promise.resolve({result:{mode:'short_series_goods',signData:'{"offerId":"1"}',paySig:'p',signature:'s',outTradeNo:'TD1'}})}
    if(data.action==='redeem'){const ok=data.code==='GIFT2026';if(ok)cloudPaid=true;return Promise.resolve({result:{paid:ok}})}}},
@@ -34,4 +40,4 @@ function load(page,q={}){
  inst.onLoad&&inst.onLoad(q);inst.onShow&&inst.onShow();return inst}
 const ev=(ds={},detail={})=>({currentTarget:{dataset:ds},detail});
 const tick=(ms=0)=>new Promise(r=>setTimeout(r,ms));
-module.exports={ROOT,log,load,ev,tick,clearCache,get storage(){return storage},reset(){storage={};log.length=0;cloudPaid=false;payCalls.length=0},setPlatform(p){platform=p},get cloudPaid(){return cloudPaid},set cloudPaid(v){cloudPaid=v},payCalls,defs};
+module.exports={ROOT,log,load,ev,tick,clearCache,get storage(){return storage},reset(){storage={};log.length=0;cloudPaid=false;payCalls.length=0},setPlatform(p){platform=p},get cloudPaid(){return cloudPaid},set cloudPaid(v){cloudPaid=v},payCalls,defs,CLOUD,bookCalls,useStorage(o){const old=storage;storage=o;return old}};

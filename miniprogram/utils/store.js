@@ -1,8 +1,9 @@
-/* 本地存储 + 付费状态
- * - 数据：wx 本地存储（单个 key 上限 1MB，所以把 JSON 分块保存）
+/* 本地存储 + 付费状态 + 云端同步
+ * - 数据：wx 本地存储（单个 key 上限 1MB，所以把 JSON 分块保存），已付费用户自动同步到云端（见 sync.js）
  * - 付费：以云端 users 集合为准；本地只缓存一份，方便断网时也能用 */
 var LANGS = require('./lang');
 var demo = require('./demo');
+var sync = require('./sync');
 
 var K_DB = 'td-db', K_PAID = 'td-paid', K_LANG = 'td-lang', CHUNK = 200000;
 var blank = function () { return { v: 2, toys: [], gifts: [], ups: [], settings: { lang: '', lastBackup: '' } }; };
@@ -43,6 +44,7 @@ var store = {
     state.paid = !!wx.getStorageSync(K_PAID);
     var l = wx.getStorageSync(K_LANG) || state.db.settings.lang;
     state.lang = LANGS[l] ? l : sysLang();
+    sync.init(store, state.db);
   },
   /** 当前要显示的数据：已付费 → 真实数据；未付费 → 示例数据 */
   db: function () {
@@ -61,6 +63,7 @@ var store = {
   setPaid: function (v) {
     state.paid = !!v;
     if (v) wx.setStorageSync(K_PAID, Date.now()); else wx.removeStorageSync(K_PAID);
+    if (v) { sync.resume(); sync.schedule(0); } // 付费后（含换手机恢复）立刻同步
   },
   /** 写操作前调用：未付费返回 false 并跳到解锁页 */
   guard: function () {
@@ -70,11 +73,16 @@ var store = {
   },
   save: function () {
     if (!state.paid) return false;
+    sync.track(state.db);
     try { writeDB(state.db); return true; } catch (e) {
       wx.showToast({ title: (LANGS[state.lang] || LANGS.zh).saveFail, icon: 'none' });
       return false;
     }
   },
+  /** 同步拉取后写入本机（不再算作本机改动） */
+  writeRaw: function () { try { writeDB(state.db); } catch (e) { console.error('writeRaw', e); } },
+  /** 删除全部数据后：本机恢复为空账本，保留语言设置 */
+  resetLocal: function () { var keep = state.db.settings; state.db = blank(); state.db.settings = Object.assign(state.db.settings, keep, { lastBackup: '' }); state.undo = null; store.writeRaw(); },
   replaceDB: function (d) { state.db = norm(d); store.save(); },
   snapshot: function () { return JSON.parse(JSON.stringify(state.db)); },
   /* 删除后 6 秒内可撤销 */
@@ -90,7 +98,7 @@ var store = {
         var res = r && r.result;
         if (res && typeof res.paid === 'boolean') store.setPaid(res.paid);
         resolve(state.paid);
-      }).catch(function () { resolve(state.paid); }); // 断网时沿用本地缓存
+      }).catch(function () { if (state.paid) sync.schedule(0); resolve(state.paid); }); // 断网时沿用本地缓存（同步会在联网后自动重试）
     });
   }
 };

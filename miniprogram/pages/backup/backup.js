@@ -5,11 +5,32 @@ var C = require('../../utils/core');
 var A = require('../../utils/actions');
 var F = require('../../utils/form');
 var store = require('../../utils/store');
+var sync = require('../../utils/sync');
 
 P(Object.assign({
   data: { paste: '' },
   vm: function () { return V.backup(); },
   need: function () { return store.guard(); },
+  /** 立即同步：先刷新显示“正在同步”，结束后再刷新 */
+  syncNow: function () {
+    if (!this.need()) return;
+    var self = this; sync.resume();
+    var p = sync.run(); self.refresh();
+    p.then(function () { self.refresh(); });
+  },
+  /** 删除全部数据（本机 + 云端），二次确认 */
+  wipe: function () {
+    if (!this.need()) return;
+    var self = this, T = this.data.T;
+    this.confirm(T.wipeAsk, T.del, true).then(function (ok) {
+      if (!ok) return;
+      wx.showLoading({ title: '…', mask: true });
+      sync.wipe().then(function () {
+        wx.hideLoading(); wx.showToast({ title: T.wiped, icon: 'success' });
+        wx.reLaunch({ url: '/pages/index/index' });
+      }, function () { wx.hideLoading(); self.toast(T.netErr); });
+    });
+  },
   expFile: function () {
     if (!this.need()) return;
     var self = this, T = this.data.T, name = 'toy-daptari-' + C.today() + '.json', path = wx.env.USER_DATA_PATH + '/' + name;
