@@ -5,9 +5,10 @@ var LANGS = require('./lang');
 var demo = require('./demo');
 var sync = require('./sync');
 
-var K_DB = 'td-db', K_PAID = 'td-paid', K_LANG = 'td-lang', CHUNK = 200000;
+var K_DB = 'td-db', K_PAID = 'td-paid', K_LANG = 'td-lang', K_FS = 'td-fs', CHUNK = 200000;
 var blank = function () { return { v: 2, toys: [], gifts: [], ups: [], settings: { lang: '', lastBackup: '' } }; };
-var state = { db: null, paid: false, lang: 'zh', undo: null, demo: null };
+var FS = ['s', 'm', 'l', 'xl'];
+var state = { db: null, paid: false, lang: 'zh', fs: 'm', undo: null, demo: null };
 
 function norm(d) {
   var b = blank(); d = d || {};
@@ -44,6 +45,7 @@ var store = {
     state.paid = !!wx.getStorageSync(K_PAID);
     var l = wx.getStorageSync(K_LANG) || state.db.settings.lang;
     state.lang = LANGS[l] ? l : sysLang();
+    state.fs = FS.indexOf(wx.getStorageSync(K_FS)) >= 0 ? wx.getStorageSync(K_FS) : 'm';
     sync.init(store, state.db);
   },
   /** 当前要显示的数据：已付费 → 真实数据；未付费 → 示例数据 */
@@ -55,6 +57,9 @@ var store = {
   real: function () { return state.db; },
   paid: function () { return state.paid; },
   lang: function () { return state.lang; },
+  /** 字体大小：s 小 / m 标准 / l 大 / xl 特大。只存在本机（每台手机各自设置） */
+  fs: function () { return state.fs; },
+  setFs: function (v) { if (FS.indexOf(v) < 0) return; state.fs = v; wx.setStorageSync(K_FS, v); },
   setLang: function (l) {
     if (!LANGS[l]) return;
     state.lang = l; wx.setStorageSync(K_LANG, l);

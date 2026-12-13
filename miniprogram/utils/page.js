@@ -6,7 +6,7 @@ var cfg = require('../config');
 
 function base() {
   var L = store.lang(), p = LANGS[L], r = p._dir === 'rtl';
-  return { T: p, L: L, rtl: r, dir: r ? 'rtl' : 'ltr', paid: store.paid(), price: cfg.PRICE_TEXT, pageCls: 'page lang-' + L + (r ? ' rtl' : '') };
+  return { T: p, L: L, rtl: r, dir: r ? 'rtl' : 'ltr', paid: store.paid(), price: cfg.PRICE_TEXT, pageCls: 'page lang-' + L + (r ? ' rtl' : '') + (store.fs() === 'm' ? '' : ' fs-' + store.fs()) };
 }
 
 module.exports = function (def) {
@@ -24,7 +24,7 @@ module.exports = function (def) {
   o.onShow = function () {
     if (this._blocked) return;
     if (def.guard && !store.paid()) { wx.redirectTo({ url: '/pages/unlock/unlock' }); return; }
-    if (def.keepOnShow && this._shown) { if (def.onShow) def.onShow.call(this); return; }
+    if (def.keepOnShow && this._shown) { var pc = base().pageCls; if (pc !== this.data.pageCls) this.setData({ pageCls: pc }); if (def.onShow) def.onShow.call(this); return; }
     this._shown = true;
     this.refresh();
     if (def.onShow) def.onShow.call(this);

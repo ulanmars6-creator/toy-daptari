@@ -1,4 +1,5 @@
 <view class="lb">
+  <view class="fsb" bindtap="fontSize" hover-class="hov" aria-role="button" aria-label="{{T.fsT}}"><text class="a1">A</text><text class="a2">A</text></view>
   <view class="langs">
     <view wx:for="{{langs}}" wx:key="k" class="lg {{item.k==='kkA'?'ar':''}} {{item.k===L?'on':''}}" data-l="{{item.k}}" bindtap="pick">{{item.n}}</view>
   </view>
