@@ -11,7 +11,7 @@ function base() {
 
 module.exports = function (def) {
   var o = Object.assign({}, def);
-  o.data = Object.assign({ T: {}, undo: null }, def.data || {});
+  o.data = Object.assign({ T: {}, L: '', undo: null }, def.data || {});
 
   o.onLoad = function (q) {
     var self = this;
