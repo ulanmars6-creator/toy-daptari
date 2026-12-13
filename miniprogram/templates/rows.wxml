@@ -1,0 +1,37 @@
+<!-- 礼单行：已还清的淡化 + 划线 -->
+<template name="giftRow">
+  <view class="card item {{done?'done':''}}" data-url="{{url}}" data-guard="1" bindtap="go" hover-class="hov">
+    <text wx:if="{{num}}" class="num ltr">{{num}}</text>
+    <view class="grow">
+      <view class="t1"><text wx:if="{{tag}}" class="tag {{tag.cls}}">{{tag.text}}</text><text wx:else>{{t1}}</text></view>
+      <view class="t2">{{t2}}</view>
+    </view>
+    <view class="end">
+      <view class="amt">{{amt}}</view>
+      <text wx:if="{{st}}" class="badge {{st.cls}}">{{st.text}}</text>
+    </view>
+  </view>
+</template>
+
+<!-- 要参加的托依 -->
+<template name="upCard">
+  <view class="card item" data-url="{{url}}" data-guard="1" bindtap="go" hover-class="hov">
+    <view class="grow">
+      <view class="t1">{{t1}}</view>
+      <view class="t2">{{t2}}</view>
+      <text class="badge {{badge.cls}}">{{badge.text}}</text>
+    </view>
+    <view wx:if="{{amt}}" class="end">
+      <view class="t2">{{amtLabel}}</view>
+      <view class="amt">{{amt}}</view>
+    </view>
+  </view>
+</template>
+
+<!-- 删除后的撤销条 -->
+<template name="undo">
+  <view wx:if="{{undo}}" class="undo">
+    <text class="grow">{{undo.msg}}</text>
+    <text class="ub" bindtap="doUndo">{{T.undo}}</text>
+  </view>
+</template>

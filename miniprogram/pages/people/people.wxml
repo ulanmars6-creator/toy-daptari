@@ -1,0 +1,21 @@
+<view class="{{pageCls}}">
+  <lang-bar L="{{L}}" paid="{{paid}}" T="{{T}}" rtl="{{rtl}}" bind:lang="onLang"/>
+  <view class="search mt">
+    <image class="ic flip" src="/images/search.png"></image>
+    <input class="in" value="{{q}}" placeholder="{{T.searchPh}}" placeholder-class="ph" bindinput="search" confirm-type="search" style="text-align:{{qDir==='rtl'?'right':'left'}}"/>
+  </view>
+  <view wx:if="{{tabs.length}}" class="tabs">
+    <view wx:for="{{tabs}}" wx:key="k" class="{{item.on?'on':''}}" data-f="{{item.k}}" bindtap="tab">{{item.l}} <text class="n">{{item.n}}</text></view>
+  </view>
+  <view wx:for="{{list}}" wx:key="k" class="card item {{item.done?'done':''}}" data-url="{{item.url}}" bindtap="go" hover-class="hov">
+    <view class="grow">
+      <view><text class="t1">{{item.name}}</text><text wx:if="{{item.alt}}" class="t2"> ({{item.alt}})</text></view>
+      <view class="t2">{{item.sub}}</view>
+    </view>
+    <view class="end">
+      <text class="badge {{item.badge.cls}}">{{item.badge.text}}</text>
+      <view wx:if="{{item.detail}}" class="t2">{{item.detail}}</view>
+    </view>
+  </view>
+  <view wx:if="{{!list.length}}" class="card empty">{{empty}}</view>
+</view>

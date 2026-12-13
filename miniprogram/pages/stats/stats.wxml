@@ -1,0 +1,19 @@
+<view class="{{pageCls}}">
+  <lang-bar L="{{L}}" paid="{{paid}}" T="{{T}}" rtl="{{rtl}}" bind:lang="onLang"/>
+  <view class="mt"></view>
+  <view wx:for="{{years}}" wx:key="y" class="card yr">
+    <text class="y ltr">{{item.y}}</text>
+    <text class="hint">{{item.hint}}</text>
+    <view wx:for="{{item.bars}}" wx:for-item="b" wx:for-index="bi" wx:key="bi" class="br">
+      <text class="bl">{{b.l}}</text>
+      <view class="tr"><view class="fl {{b.cls}}" style="width:{{b.w}}%"></view></view>
+      <text class="bv">{{b.v}}</text>
+    </view>
+    <block wx:if="{{item.prog}}">
+      <text class="hint">{{item.prog.text}}</text>
+      <view class="prog"><view class="i" style="width:{{item.prog.pct}}%"></view></view>
+    </block>
+    <text wx:if="{{item.heads}}" class="hint">{{item.heads}}</text>
+  </view>
+  <view wx:if="{{!years.length}}" class="card empty">{{T.noStats}}</view>
+</view>

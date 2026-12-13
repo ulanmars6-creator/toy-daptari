@@ -1,0 +1,29 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/toys/toys",
+    "pages/toy/toy",
+    "pages/toy-form/toy-form",
+    "pages/gift-form/gift-form",
+    "pages/given/given",
+    "pages/people/people",
+    "pages/person/person",
+    "pages/up-form/up-form",
+    "pages/stats/stats",
+    "pages/backup/backup",
+    "pages/unlock/unlock"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#0d2340",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "托依礼金簿",
+    "backgroundColor": "#f7f3ea",
+    "backgroundTextStyle": "dark"
+  },
+  "usingComponents": {
+    "lang-bar": "/components/lang-bar/lang-bar"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

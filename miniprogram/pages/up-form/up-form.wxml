@@ -1,0 +1,27 @@
+<import src="/templates/form.wxml"/>
+<view class="{{pageCls}}">
+  <lang-bar L="{{L}}" paid="{{paid}}" T="{{T}}" rtl="{{rtl}}" bind:lang="onLang"/>
+  <view class="mt"></view>
+  <template is="personField" data="{{label:T.whose,f,dirs,alt,T,matches}}"/>
+  <view wx:if="{{sug}}" class="sug">
+    <text wx:if="{{sug.none}}">{{sug.none}}</text>
+    <block wx:else>
+      <view class="l">{{sug.head}}<text class="v">{{sug.val}}</text></view>
+      <view>{{sug.from}}</view>
+      <text class="hint">{{sug.total}}</text>
+    </block>
+  </view>
+  <template is="toyType" data="{{T,o,f,dirs}}"/>
+  <template is="dateField" data="{{T,f,dateText}}"/>
+  <template is="textField" data="{{label:T.place,val:f.place,k:'place',ph:T.placePh,d:dirs.place}}"/>
+  <view class="f">
+    <text class="l">{{T.plan}}</text>
+    <template is="money" data="{{o,f,rtl,showQa:true}}"/>
+  </view>
+  <template is="textField" data="{{label:T.note,val:f.note,k:'note',ph:'',d:dirs.note}}"/>
+  <view class="btn gold" bindtap="submit" hover-class="hov">{{T.save}}</view>
+  <block wx:if="{{isEdit}}">
+    <view class="btn mt" bindtap="attend" hover-class="hov">{{T.attended}}</view>
+    <view class="btn danger mt" bindtap="del" hover-class="hov">{{T.del}}</view>
+  </block>
+</view>

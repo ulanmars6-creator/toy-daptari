@@ -1,0 +1,16 @@
+<view class="{{pageCls}}">
+  <lang-bar L="{{L}}" paid="{{paid}}" T="{{T}}" rtl="{{rtl}}" bind:lang="onLang"/>
+  <view class="card mt">
+    <view>{{T.bkInfo}}</view>
+    <text wx:if="{{paid}}" class="badge {{lb.cls}} mt">{{lb.text}}</text>
+  </view>
+  <view class="btn gold mb mt {{paid?'':'dis'}}" bindtap="expFile" hover-class="hov">{{T.exportJson}}</view>
+  <view class="btn ghost mb {{paid?'':'dis'}}" bindtap="copyJson" hover-class="hov">{{T.copyJson}}</view>
+  <view class="btn mb {{paid?'':'dis'}}" bindtap="impFile" hover-class="hov">{{T.importJson}}</view>
+  <text class="hint mb">{{T.chooseHint}}</text>
+  <view class="card mt">
+    <text class="l">{{T.pasteJson}}</text>
+    <textarea class="in ta" maxlength="-1" value="{{paste}}" bindinput="pasteIn" placeholder="{{T.pastePh}}" placeholder-class="ph" style="direction:ltr;text-align:left"></textarea>
+    <view class="btn ghost mt {{paid?'':'dis'}}" bindtap="impPaste" hover-class="hov">{{T.restore}}</view>
+  </view>
+</view>

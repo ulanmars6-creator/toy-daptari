@@ -1,0 +1,11 @@
+<view class="lb">
+  <view class="langs">
+    <view wx:for="{{langs}}" wx:key="k" class="lg {{item.k==='kkA'?'ar':''}} {{item.k===L?'on':''}}" data-l="{{item.k}}" bindtap="pick">{{item.n}}</view>
+  </view>
+</view>
+<image wx:if="{{!hideOrn}}" class="orn" src="/images/orn.png" mode="aspectFill"></image>
+<view wx:if="{{!paid && !noBanner}}" class="pv {{rtl?'rtl':''}}" bindtap="unlock" hover-class="hov">
+  <image class="ic" src="/images/lock.png"></image>
+  <text class="pv-t">{{T.preview}}</text>
+  <text class="pv-b">{{T.unlockShort}}</text>
+</view>

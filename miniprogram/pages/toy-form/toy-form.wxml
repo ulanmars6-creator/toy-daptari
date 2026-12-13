@@ -1,0 +1,14 @@
+<import src="/templates/form.wxml"/>
+<view class="{{pageCls}}">
+  <lang-bar L="{{L}}" paid="{{paid}}" T="{{T}}" rtl="{{rtl}}" bind:lang="onLang"/>
+  <view class="mt"></view>
+  <template is="toyType" data="{{T,o,f,dirs}}"/>
+  <template is="dateField" data="{{T,f,dateText}}"/>
+  <template is="textField" data="{{label:T.place,val:f.place,k:'place',ph:T.placePh,d:dirs.place}}"/>
+  <view class="f">
+    <text class="l">{{T.note}}</text>
+    <textarea class="in ta" value="{{f.note}}" data-k="note" bindinput="inp" auto-height style="text-align:{{dirs.note==='rtl'?'right':'left'}}"></textarea>
+  </view>
+  <view class="btn gold" bindtap="submit" hover-class="hov">{{T.save}}</view>
+  <view wx:if="{{isEdit}}" class="btn danger mt" bindtap="del" hover-class="hov">{{T.del}}</view>
+</view>

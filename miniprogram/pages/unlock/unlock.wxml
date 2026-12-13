@@ -1,0 +1,30 @@
+<view class="{{pageCls}}">
+  <lang-bar L="{{L}}" paid="{{true}}" T="{{T}}" rtl="{{rtl}}" hideOrn="{{true}}" bind:lang="onLang"/>
+  <view class="lock-hero">
+    <image class="med" src="/images/med.png"></image>
+    <text class="tt">{{T.unlockTitle}}</text>
+    <text class="pr">{{priceLine}}</text>
+    <image class="orn" src="/images/orn.png" mode="aspectFill"></image>
+  </view>
+
+  <block wx:if="{{paid}}">
+    <text class="paid-b">✓ {{T.paidBadge}}</text>
+    <view class="btn gold" bindtap="back" hover-class="hov">{{T.back}}</view>
+  </block>
+  <block wx:else>
+    <view class="card">
+      <view>{{T.unlockDesc}}</view>
+      <view wx:for="{{feats}}" wx:key="*this" class="feat"><image class="ic" src="/images/check.png"></image><text>{{item}}</text></view>
+    </view>
+    <view class="btn gold mt {{busy?'dis':''}}" bindtap="pay" hover-class="hov">{{payLabel}}</view>
+    <text class="hint">{{T.refundNote}}</text>
+    <text class="link" bindtap="restore">{{T.restorePay}}</text>
+    <text class="link" bindtap="openRedeem">{{T.redeemLink}}</text>
+    <view wx:if="{{showRedeem}}" class="row mb">
+      <view><input class="in" value="{{redeem}}" bindinput="redeemIn" placeholder="{{T.redeemPh}}" placeholder-class="ph" style="direction:ltr;text-align:center"/></view>
+      <view class="btn ghost" style="flex:none;width:auto" bindtap="doRedeem" hover-class="hov">{{T.redeemBtn}}</view>
+    </view>
+    <button class="btn ghost mb" open-type="contact">{{T.contact}}</button>
+    <view class="btn ghost" bindtap="back" hover-class="hov">{{T.back}}</view>
+  </block>
+</view>

@@ -1,0 +1,15 @@
+<import src="/templates/rows.wxml"/>
+<view class="{{pageCls}}">
+  <lang-bar L="{{L}}" paid="{{paid}}" T="{{T}}" rtl="{{rtl}}" bind:lang="onLang"/>
+  <view class="t1 mt">{{name}}</view>
+  <text wx:if="{{spell}}" class="hint mb">{{spell}}</text>
+  <view class="bal mt {{st.cls}}"><text class="s">{{st.text}}</text><text wx:if="{{st.detail}}" class="d">{{st.detail}}</text></view>
+  <view class="cols">
+    <view wx:for="{{cols}}" wx:key="l"><text class="s">{{item.l}}</text><text class="v">{{item.v}}</text></view>
+  </view>
+  <template wx:for="{{ups}}" wx:key="id" is="upCard" data="{{...item}}"/>
+  <view class="btn gold mt mb" data-url="{{addUpUrl}}" data-guard="1" bindtap="go" hover-class="hov"><image class="ic" src="/images/plus.png"></image>{{T.addUpFor}}</view>
+  <view class="sh2 mt"><text class="h2">{{T.history}}</text></view>
+  <template wx:for="{{rows}}" wx:key="id" is="giftRow" data="{{...item}}"/>
+  <template is="undo" data="{{undo,T}}"/>
+</view>

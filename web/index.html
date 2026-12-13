@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>托依礼金簿 · Той дәптері</title>
+<meta name="claude:search" content="A mobile ledger app for Kazakh toy celebrations (weddings, circumcision feasts, baby feasts) that records gifts received and given, per person balances and return-gift reminders. Interface in Chinese, Arabic-script Kazakh (right to left) and Cyrillic Kazakh, with search that matches names across scripts. Luxurious minimal look: ivory and deep lapis blue with fine gold-thread Kazakh ornament and serif headings. Like a family gift book or wedding red-envelope ledger.">
+<meta name="theme-color" content="#0d2340">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Той дәптері">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/NotoNaskhArabic.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* 字体随网页打包（fonts/ 文件夹，SIL OFL 1.1 许可），不依赖 Google，国内和离线都能显示 */
+@font-face{font-family:"Noto Naskh Arabic";src:url(fonts/NotoNaskhArabic.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url(fonts/PlayfairDisplay.woff2) format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f3ea,#0a1220);--card:light-dark(#fffdf8,#111c2e);--ink:light-dark(#18202c,#f1ead9);--mut:light-dark(#6f6857,#b3a98f);
+--lapis:#0d2340;--lapis2:light-dark(#0d2340,#1b3d66);--lapisInk:light-dark(#0d2340,#9cc3ee);
+--gold:#c9a44c;--goldL:#e6c97c;--gold2:light-dark(#8c6a1c,#e3c577);
+--line:light-dark(#e6dcc4,rgba(201,164,76,.22));--soft:light-dark(#f1ead9,#16243a);
+--red:light-dark(#9e2f22,#f08f7f);--green:light-dark(#24684a,#7fcca2);
+--goldGrad:linear-gradient(135deg,#a8822f 0%,#e6c97c 45%,#c9a44c 60%,#a8822f 100%);
+--font:system-ui,-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei","Segoe UI",Roboto,"Noto Naskh Arabic",sans-serif;
+--serif:"Playfair Display","Noto Serif SC","Songti SC","STSong","Noto Naskh Arabic",Georgia,serif;
+/* 金丝羊角纹（Ою-өрнек）：细金线 */
+--orn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='24' viewBox='0 0 64 24'%3E%3Cg fill='none' stroke='%23c9a44c' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M32 22V13C32 7 26 4 21 5C16 6 15 12 19 13C22 14 23 10 21 9'/%3E%3Cpath d='M32 13C32 7 38 4 43 5C48 6 49 12 45 13C42 14 41 10 43 9'/%3E%3Cpath d='M0 22H64M0 23.5H64' stroke-width='.6'/%3E%3Cpath d='M2 13L6 9L10 13L6 17Z M54 13L58 9L62 13L58 17Z' stroke-width='.8'/%3E%3C/g%3E%3C/svg%3E")}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* 阿拉伯字母哈萨克文：Naskh 字体，字号大一号，行距加大 */
+:root[lang=kk-Arab]{--font:"Noto Naskh Arabic",system-ui,"PingFang SC","Noto Sans SC",sans-serif;--serif:"Noto Naskh Arabic",serif}
+:root[lang=kk-Arab] body{font-size:21px;line-height:1.75}
+:root[lang=kk-Arab] h1,:root[lang=kk-Arab] h2,:root[lang=kk-Arab] h3,:root[lang=kk-Arab] .tile b,:root[lang=kk-Arab] .chip span,:root[lang=kk-Arab] .item .t1{line-height:1.6}
+:root[lang=kk-Arab] .btn,:root[lang=kk-Arab] .chip span,:root[lang=kk-Arab] input.in{font-size:22px}
+:root[lang=kk-Arab] .hero .big{font-size:46px;letter-spacing:0;font-weight:700}
+[dir=rtl] .flip{transform:scaleX(-1)}
+[dir=rtl] input[dir=ltr]{text-align:right}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 var(--font);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.2;font-family:var(--serif);font-weight:700}
+/* 顶栏：深青金石蓝 + 金丝纹带 */
+.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--lapis);color:#f7f0de}
+.bar::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:var(--orn) repeat-x center/40px 15px,var(--lapis);border-bottom:1px solid var(--gold)}
+.bar h1{flex:1;font-size:20px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--goldL)}
+.ib{min-width:48px;height:48px;border:1px solid rgba(201,164,76,.45);border-radius:999px;background:transparent;color:var(--goldL);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.ib svg{width:24px;height:24px}
+.langs{display:flex;flex:none;border:1px solid rgba(201,164,76,.45);border-radius:999px;padding:2px;gap:2px}
+.langs button{min-width:46px;height:42px;border:0;border-radius:999px;background:transparent;color:#e9dfc6;font-size:15px;font-weight:600;padding:0 9px;cursor:pointer;font-family:system-ui,sans-serif}
+.langs button.ar{font-family:"Noto Naskh Arabic",serif;font-size:17px}
+.langs button[aria-pressed=true]{background:var(--goldGrad);color:#1a1408}
+main{max-width:640px;margin:0 auto;padding:30px 16px calc(44px + env(safe-area-inset-bottom))}
+/* 首屏 */
+.hero{margin:-30px -16px 22px;padding:34px 18px 44px;background:radial-gradient(120% 90% at 50% 0%,#17365c 0%,var(--lapis) 60%);color:#f7f0de;text-align:center;position:relative}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:var(--orn) repeat-x center/44px 16px;border-top:1px solid rgba(201,164,76,.35)}
+.hero .med{width:112px;height:112px;margin:0 auto 14px;display:block}
+.hero .big{font-family:var(--serif);font-size:42px;font-weight:500;letter-spacing:.04em;line-height:1.15;background:var(--goldGrad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font-size:16px;color:#d9ccaa;margin-top:8px;letter-spacing:.08em}
+.hero .rule{width:120px;height:1px;margin:14px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+/* 三大入口 */
+.tiles{display:grid;gap:12px}
+.tile{display:flex;align-items:center;gap:16px;width:100%;min-height:100px;padding:18px 20px;border:0;border-radius:6px;background:var(--lapis2);color:#f7f0de;text-align:start;cursor:pointer;position:relative;outline:1px solid rgba(201,164,76,.55);outline-offset:-7px;box-shadow:0 10px 24px -14px rgba(13,35,64,.55)}
+.tile svg{width:46px;height:46px;flex:none;color:var(--goldL)}
+.tile b{display:block;font-family:var(--serif);font-size:25px;font-weight:500;line-height:1.25;color:#fff}
+.tile small{display:block;font-size:15px;color:#d9ccaa;margin-top:2px}
+.tile .grow{flex:1}
+.tile .chev{width:22px;height:22px;color:var(--gold)}
+.tile:active,.btn:active,.chip span:active{transform:translateY(1px)}
+.sec{margin-top:34px}
+.sh2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sh2 h2{font-size:22px;font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin-bottom:10px}
+.item{display:flex;align-items:center;gap:12px;width:100%;text-align:start;cursor:pointer;color:inherit;font:inherit}
+.item .grow{flex:1}
+.item .t1{font-size:20px;font-weight:700;line-height:1.3}
+.item .t2{font-size:16px;color:var(--mut)}
+.item .amt{font-size:19px;font-weight:700;text-align:end;white-space:nowrap;color:var(--lapisInk)}
+.item .end{text-align:end}
+.badge{display:inline-block;font-size:15px;font-weight:600;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--lapisInk);white-space:nowrap}
+.badge.owe{border-color:currentColor;color:var(--red)}
+.badge.ok{border-color:currentColor;color:var(--green)}
+.badge.gold{border-color:var(--gold);color:var(--gold2)}
+.num{min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--gold);border-radius:999px;color:var(--gold2);font-size:15px;font-weight:600;flex:none}
+/* 按钮 */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;padding:10px 18px;border:0;border-radius:6px;background:var(--lapis2);color:#f7f0de;font-size:20px;font-weight:600;cursor:pointer;text-decoration:none;text-align:center}
+.btn svg{flex:none}
+.btn.gold{background:var(--goldGrad);color:#1a1408;box-shadow:0 8px 18px -10px rgba(168,130,47,.8)}
+.btn.ghost{background:transparent;color:var(--lapisInk);border:1px solid var(--gold)}
+.btn.danger{background:transparent;color:var(--red);border:1px solid currentColor}
+.btn.sm{min-height:48px;font-size:17px;width:auto;padding:6px 16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 0}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.mini button{min-height:86px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-size:17px;font-weight:600;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.mini svg{width:28px;height:28px;color:var(--gold2)}
+.empty{text-align:center;color:var(--mut);padding:22px 10px;font-size:18px}
+form .f{margin-bottom:22px}
+label.l,.l{display:block;font-size:18px;font-weight:700;margin-bottom:8px}
+.l small{font-weight:400;color:var(--mut)}
+input.in,textarea.in{width:100%;min-height:58px;padding:12px 14px;border:1px solid var(--line);border-bottom:2px solid var(--gold);border-radius:6px;background:var(--card);font-size:20px}
+textarea.in{min-height:80px;resize:vertical}
+input.in:focus,textarea.in:focus,.btn:focus-visible,.chip input:focus-visible+span,.ib:focus-visible,.tile:focus-visible,.langs button:focus-visible,.mini button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* 点选 */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.chip{position:relative;cursor:pointer}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:19px;font-weight:600;line-height:1.25;text-align:center}
+.chip span i{font-style:normal;font-size:14px;font-weight:400;color:var(--mut)}
+.chip input:checked+span{background:var(--lapis2);border-color:var(--gold);color:#fff;box-shadow:inset 0 0 0 1px var(--gold)}
+.chip input:checked+span i{color:#d9ccaa}
+.qa{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.qa button{min-height:46px;padding:4px 14px;border-radius:999px;border:1px solid var(--gold);background:transparent;font-size:17px;font-weight:600;color:var(--gold2);cursor:pointer}
+.alt{display:inline-flex;align-items:center;gap:8px;margin-top:8px;min-height:44px;padding:4px 14px;border-radius:999px;border:1px dashed var(--gold);background:transparent;color:var(--lapisInk);font-size:17px;cursor:pointer}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:58px;height:58px;border-radius:6px;border:1px solid var(--gold);background:var(--card);font-size:26px;cursor:pointer;flex:none;color:var(--gold2)}
+.step input{text-align:center!important;max-width:120px}
+.sh{display:none}
+form[data-kind=cash] .sh-cash,form[data-kind=livestock] .sh-live,form[data-kind=cloth] .sh-desc,form[data-kind=gold] .sh-desc,form[data-kind=other] .sh-desc,form[data-type=other] .sh-custom{display:block}
+form[data-cur=KZT] .sh-KZT,form[data-cur=CNY] .sh-CNY{display:flex}
+form[data-kind=cash] .lb{display:none}form:not([data-kind=cash]) .la{display:none}
+/* 汇总 */
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin:14px 0 2px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.sum div{background:var(--card);padding:12px 14px}
+.sum small{display:block;font-size:15px;color:var(--mut)}
+.sum b{font-family:var(--serif);font-size:25px;font-weight:500;line-height:1.3;overflow-wrap:anywhere;color:var(--lapisInk)}
+.hint{font-size:16px;color:var(--mut);margin-top:6px}
+.sug{background:var(--card);border:1px solid var(--gold);border-inline-start:4px solid var(--gold);border-radius:6px;padding:12px 14px;margin-bottom:20px}
+.sug b{color:var(--gold2);font-family:var(--serif);font-size:24px}
+.bal{border-radius:6px;padding:18px;margin-bottom:14px;color:#fff;background:var(--lapis2);outline:1px solid rgba(201,164,76,.6);outline-offset:-6px}
+.bal.owe{background:#7d2219}.bal.ok{background:#1d4f39}
+.bal .s{font-family:var(--serif);font-size:27px;font-weight:500}
+.bal .d{font-size:17px;color:#f1e6c8}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:6px}
+.cols>div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px}
+.cols small{display:block;color:var(--mut);font-size:15px}
+.cols b{display:block;font-size:20px;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:14px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap;border:1px solid currentColor}
+.tag.in{color:var(--green)}.tag.out{color:var(--lapisInk)}
+.yr h3{font-size:26px;font-weight:500;margin-bottom:6px;color:var(--gold2)}
+.br{display:grid;grid-template-columns:5em minmax(0,1fr) auto;align-items:center;gap:8px;font-size:16px;margin:8px 0}
+.br .tr{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.br .fl{display:block;height:100%;border-radius:5px}
+.br .fl.in{background:var(--goldGrad)}.br .fl.out{background:var(--lapis2)}
+.br b{font-size:17px;white-space:nowrap}
+.warn{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--gold);border-radius:6px;padding:12px 14px;margin-top:18px;font-size:17px;cursor:pointer;width:100%;text-align:start;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--lapis);color:var(--goldL);border:1px solid var(--gold);padding:14px 22px;border-radius:6px;font-size:19px;font-weight:600;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90vw;text-align:center;pointer-events:none}
+.mask{position:fixed;inset:0;background:rgba(6,14,26,.65);z-index:40;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.dlg{background:var(--card);border-radius:10px;border-top:3px solid var(--gold);padding:22px 18px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:560px;max-height:92vh;overflow:auto}
+.dlg p{font-size:20px;margin:0 0 18px}
+.dlg img{width:100%;border-radius:4px;border:1px solid var(--line);display:block;margin-bottom:10px}
+.search{position:relative;margin-bottom:16px}
+.search input{padding-inline-start:48px}
+.search svg{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:24px;height:24px;color:var(--gold2)}
+[dir=rtl] .search svg{transform:translateY(-50%) scaleX(-1)}
+.mt{margin-top:12px}.mb{margin-bottom:12px}
+/* 回礼状态：已还的淡化 + 金线划掉 */
+.card.done{opacity:.5}
+.card.done .amt{text-decoration:line-through;text-decoration-color:var(--gold);text-decoration-thickness:2px}
+.tabs{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px;margin-bottom:12px;background:var(--card)}
+.tabs button{flex:1;min-height:46px;border:0;border-radius:999px;background:transparent;font-size:17px;font-weight:600;color:var(--mut);cursor:pointer;padding:0 6px}
+.tabs button small{font-size:14px;opacity:.8}
+.tabs button[aria-pressed=true]{background:var(--lapis2);color:#fff}
+.prog{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--goldGrad)}
+.owecard{margin-top:14px;border-color:var(--gold)}.owecard .chev{width:22px;height:22px;color:var(--gold);flex:none}
+.owecard .big{font-family:var(--serif);font-size:24px;font-weight:500;color:var(--lapisInk)}
+.chk span{flex-direction:row;justify-content:flex-start;align-items:center;text-align:start;gap:12px}
+.chk span::before{content:"";width:24px;height:24px;border:1.5px solid var(--gold);border-radius:4px;flex:none;display:grid;place-items:center;font-size:17px;color:#1a1408}
+.chk input:checked+span::before{content:"✓";background:var(--goldGrad)}
+.toast.undo{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 20px}
+.toast.undo button{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--goldGrad);color:#1a1408;font-weight:700;font-size:17px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"><h1>托依礼金簿</h1></div>
+<main id="app"><p class="empty">…</p></main>
+<input type="file" id="file" accept=".json,application/json" hidden>
+
+<!-- ======================================================================
+     语言文件 · Тіл файлы · ٴتىل فايلى
+     三套界面文字全部集中在这里，方便逐条校对修改：
+       zh  = 中文
+       kkA = 哈萨克文（阿拉伯字母 / ٴتوتە جازۋ，新疆通用）  ← 请重点校对
+       kkC = 哈萨克文（西里尔字母 / Кирилл，哈萨克斯坦通用）
+     {0} {1} {2} 是占位符（名字、金额、日期），请保留。
+     ====================================================================== -->
+<script>
+window.LANGS={
+zh:{
+ _name:'中文',_dir:'ltr',_html:'zh-CN',_cur:'CNY',
+ app:'托依礼金簿',appSub:'Той дәптері · توي داپتەرى',
+ myToys:'我办的托依',myToysS:'记下收到的每份礼',given:'我送的礼',givenS:'记下我送出去的礼',people:'人情往来',peopleS:'按人查看，谁该回礼',
+ upcoming:'近期要参加的托依',addUp:'添加',noUp:'还没有要参加的托依。点「添加」记下来，到时提醒您该回多少礼。',search:'搜索',stats:'统计',backup:'备份',
+ newToy:'新建托依',editToy:'编辑托依',toyType:'托依类型',customType:'自定义名称',customPh:'例如：Тоқым қағар',date:'日期',place:'地点',placePh:'例如：伊宁市 / Алматы',note:'备注',
+ save:'保存',saveNext:'保存，记下一位',cancel:'取消',del:'删除',edit:'编辑',back:'返回',
+ noToys:'还没有记录托依。点上面的按钮新建一场。',persons:'人',people_n:'{0} 人',addIn:'记录收到的礼',giftList:'礼单',noGifts:'还没有记录。点上面的大按钮开始记。',
+ giver:'送礼人',host:'对方姓名（谁家的托依）',namePh:'输入姓名',relL:'关系',kindL:'礼物类型',amount:'金额',value:'折合金额',optional:'（可不填）',curL:'币种',animalL:'牲畜',count:'数量',desc:'描述',descPh:'例如：恰袢 1 件、金耳环 1 对',
+ recent:'最近的人：',useAlt:'改用另一种写法：',total:'合计',givers:'送礼人数',cash:'收礼总额',heads:'牲畜',
+ exportImg:'导出图片',copyText:'复制文字',download:'保存 / 分享图片',longPress:'也可以长按图片保存，或截图发到微信群 / WhatsApp 群。',
+ addOut:'记录送出的礼',noOut:'还没有记录送出的礼。',
+ searchPh:'输入姓名搜索（三种文字都可以）',noPeople:'还没有任何往来记录。',noMatch:'没有找到这个人。',alsoWritten:'也写作：',
+ heGave:'他送我的',iGave:'我送他的',owe:'该回礼',settled:'已还清',iMore:'我多送了 {0}',oweDetail:'还差 {0}',nothing:'暂无往来',
+ history:'往来记录',addUpFor:'他家有托依？添加提醒',
+ upTitle:'添加要参加的托依',upEdit:'要参加的托依',whose:'谁家的托依',sug:'建议回礼',sugFrom:'{0} 上次送您 {1}（{2}）',sugNone:'{0} 以前没有给您送过礼的记录。',sugTotal:'累计收到：{0}',plan:'准备送',
+ attended:'已参加，记入送礼',days:'还有 {0} 天',today:'就是今天',tomorrow:'明天',passed:'已过 {0} 天',
+ statsT:'按年份统计',recv:'收礼',gave:'送礼',noStats:'还没有数据。',toysN:'办托依 {0} 场',giftsN:'{0} 笔',
+ bkT:'数据备份',bkInfo:'所有数据只保存在这部手机里。换手机或清理浏览器前，请先导出备份文件，发到微信 / WhatsApp 或存到网盘。',lastBk:'上次备份：{0}',neverBk:'还没有备份过',
+ exportJson:'导出备份文件',copyJson:'复制备份内容',importJson:'从备份文件恢复',pasteJson:'粘贴备份内容恢复',pastePh:'把备份内容粘贴到这里',restore:'恢复',
+ importAsk:'备份里有 {0} 场托依、{1} 条礼单。要怎么恢复？',merge:'合并到现有数据',replace:'全部替换',badFile:'这不是有效的备份文件。',restored:'已恢复',
+ bkWarn:'已经很久没有备份了，点这里导出备份，以防丢失。',
+ saved:'已保存',savedN:'已保存，这是第 {0} 位',deleted:'已删除',copied:'已复制',saveFail:'保存失败：手机存储空间可能不足',needName:'请填写姓名',needType:'请选择托依类型',
+ confirmDel:'确定要删除吗？删除后不能恢复。',confirmDelToy:'删除这场托依和它下面的 {0} 条礼单？删除后不能恢复。',
+ install:'添加到主屏幕：在浏览器菜单里选「添加到主屏幕」，以后像普通 App 一样打开，没网也能用。',
+ imgNo:'序号',imgName:'姓名',imgGift:'礼物',fileErr:'无法生成文件，请改用「复制文字」。',copyFail:'复制失败，请长按文字手动复制。',
+ tabAll:'全部',tabOpen:'待回礼',tabDone:'已还清',stDone:'已回礼',stPart:'还差 {0}',stOpen:'未回礼',manualDone:'这份礼已经回过了（手动标记）',manualHint:'回礼没记在本子上，或者用别的币种、实物回的，可以在这里手动标记。',progress:'已回礼 {0} / {1}',homeOwe:'回礼账',homeOweN:'{0} 人待回礼',homeDoneN:'{0} 人已还清',dupAsk:'{0} 在这场托依已经记过一次，还要再记一条吗？',dupYes:'再记一条',undo:'撤销',statsOpen:'待回礼：{0}',allDone:'都还清了',
+ toy:{wedding:'婚礼',uzatu:'嫁女',sundet:'割礼',shilde:'满月',tusau:'周岁剪绊',betashar:'揭面纱',merey:'寿宴',other:'其他'},
+ rel:{kin:'亲戚',friend:'朋友',colleague:'同事',neighbor:'邻居',other:'其他'},
+ kind:{cash:'现金',livestock:'牲畜',cloth:'布料 / 恰袢',gold:'金饰',other:'其他'},
+ animal:{sheep:'羊',horse:'马',cow:'牛'},
+ cur:{CNY:'¥ 人民币',KZT:'₸ 坚戈'}
+},
+
+kkA:{
+ _name:'قازاقشا',_dir:'rtl',_html:'kk-Arab',_cur:'CNY',
+ app:'توي داپتەرى',appSub:'Той дәптері · 托依礼金簿',
+ myToys:'مەنىڭ تويلارىم',myToysS:'كەلگەن ٴار سىيدى جازۋ',given:'مەن بەرگەن سىيلار',givenS:'ٴوزىم اپارعان سىيلار',people:'بارىس-كەلىس',peopleS:'كىممەن ەسەپ قالاي',
+ upcoming:'الداعى تويلار',addUp:'قوسۋ',noUp:'باراتىن توي ٴازىرگە جوق. «قوسۋ» ٴتۇيمەسىن باسىڭىز — قانشا سىي قايتارۋ كەرەگىن ەسكە سالامىز.',search:'ىزدەۋ',stats:'ەسەپ',backup:'كوشىرمە',
+ newToy:'جاڭا توي',editToy:'تويدى وزگەرتۋ',toyType:'توي ٴتۇرى',customType:'ٴوز اتاۋى',customPh:'مىسالى: توقىم قاعار',date:'كۇنى',place:'ورنى',placePh:'مىسالى: قۇلجا / الماتى',note:'ەسكەرتپە',
+ save:'ساقتاۋ',saveNext:'ساقتاپ، كەلەسىسىن جازۋ',cancel:'بولدىرماۋ',del:'جويۋ',edit:'وزگەرتۋ',back:'ارتقا',
+ noToys:'ٴازىرگە توي جازىلماعان. جوعارىداعى ٴتۇيمە ارقىلى جاڭا توي قوسىڭىز.',persons:'ادام',people_n:'{0} ادام',addIn:'كەلگەن سىيدى جازۋ',giftList:'سىي ٴتىزىمى',noGifts:'ٴازىرگە جازبا جوق. جوعارىداعى ۇلكەن ٴتۇيمەنى باسىڭىز.',
+ giver:'سىيلاۋشى',host:'توي يەسى (كىمنىڭ تويى)',namePh:'اتى-ٴجونىن جازىڭىز',relL:'كىم بولادى',kindL:'سىي ٴتۇرى',amount:'سوماسى',value:'باعاسى',optional:'(مىندەتتى ەمەس)',curL:'پۇل ٴتۇرى',animalL:'مال',count:'سانى (باس)',desc:'سيپاتتاماسى',descPh:'مىسالى: شاپان 1، التىن سىرعا 1 جۇپ',
+ recent:'سوڭعى ادامدار:',useAlt:'باسقا جازۋمەن:',total:'بارلىعى',givers:'سىيلاۋشىلار',cash:'جينالعان سوما',heads:'مال',
+ exportImg:'سۋرەت',copyText:'ٴماتىندى كوشىرۋ',download:'ساقتاۋ / ٴبولىسۋ',longPress:'سۋرەتتى باسىپ تۇرىپ ساقتاۋعا نەمەسە سكرينشوت جاساپ، WeChat / WhatsApp توبىنا جىبەرۋگە بولادى.',
+ addOut:'بەرگەن سىيدى جازۋ',noOut:'بەرگەن سىي ٴازىرگە جازىلماعان.',
+ searchPh:'اتى بويىنشا ىزدەۋ (ٴۇش جازۋمەن دە بولادى)',noPeople:'ٴازىرگە بارىس-كەلىس جازباسى جوق.',noMatch:'مۇنداي ادام تابىلمادى.',alsoWritten:'باسقاشا جازىلۋى:',
+ heGave:'ول ماعان بەرگەن',iGave:'مەن وعان بەرگەن',owe:'سىي قايتارۋ كەرەك',settled:'ەسەپ تەڭ',iMore:'مەن {0} ارتىق بەردىم',oweDetail:'قالعانى: {0}',nothing:'بارىس-كەلىس جوق',
+ history:'بارىس-كەلىس تاريحى',addUpFor:'تويى بار ما؟ ەسكە سالعىش قوسۋ',
+ upTitle:'باراتىن توي قوسۋ',upEdit:'باراتىن توي',whose:'كىمنىڭ تويى',sug:'ۇسىنىلاتىن سىي',sugFrom:'{0} سوڭعى رەت سىزگە {1} بەرگەن ({2})',sugNone:'{0} بۇرىن سىزگە سىي بەرگەن جازبا جوق.',sugTotal:'بارلىعى العانىڭىز: {0}',plan:'اپاراتىن سىي',
+ attended:'بارىپ كەلدىم — سىيدى جازۋ',days:'{0} كۇن قالدى',today:'بۇگىن',tomorrow:'ەرتەڭ',passed:'{0} كۇن ٴوتتى',
+ statsT:'جىلدىق ەسەپ',recv:'العانىم',gave:'بەرگەنىم',noStats:'ٴازىرگە دەرەك جوق.',toysN:'{0} توي وتكىزدىم',giftsN:'{0} جازبا',
+ bkT:'دەرەكتەر كوشىرمەسى',bkInfo:'بارلىق دەرەك تەك وسى تەلەفوندا ساقتالادى. تەلەفون اۋىستىرار الدىندا كوشىرمە فايلىن جاساپ، WeChat نە WhatsApp-قا ساقتاپ قويىڭىز.',lastBk:'سوڭعى كوشىرمە: {0}',neverBk:'ٴالى كوشىرمە جاسالماعان',
+ exportJson:'كوشىرمە فايلىن جاساۋ',copyJson:'كوشىرمەنى ٴماتىن رەتىندە كوشىرۋ',importJson:'فايلدان قالپىنا كەلتىرۋ',pasteJson:'ٴماتىننەن قالپىنا كەلتىرۋ',pastePh:'كوشىرمە ٴماتىنىن وسىندا قويىڭىز',restore:'قالپىنا كەلتىرۋ',
+ importAsk:'كوشىرمەدە {0} توي، {1} سىي جازباسى بار. قالاي قالپىنا كەلتىرەمىز؟',merge:'بارىنا قوسۋ',replace:'تولىق اۋىستىرۋ',badFile:'بۇل دۇرىس كوشىرمە فايلى ەمەس.',restored:'قالپىنا كەلتىرىلدى',
+ bkWarn:'كوپتەن بەرى كوشىرمە جاسالمادى. دەرەكتەر جوعالماس ٴۇشىن وسىندا باسىڭىز.',
+ saved:'ساقتالدى',savedN:'ساقتالدى، بۇل {0}-ٴشى ادام',deleted:'جويىلدى',copied:'كوشىرىلدى',saveFail:'ساقتالمادى: تەلەفون جادى تولۋى مۇمكىن',needName:'اتى-ٴجونىن جازىڭىز',needType:'توي ٴتۇرىن تاڭداڭىز',
+ confirmDel:'شىنىمەن جويۋ كەرەك پە؟ قايتارۋ مۇمكىن ەمەس.',confirmDelToy:'وسى تويدى جانە ونىڭ {0} سىي جازباسىن جوياسىز با؟ قايتارۋ مۇمكىن ەمەس.',
+ install:'باستى ەكرانعا قوسۋ: تور كورگىش ٴمازىرىنەن «باستى ەكرانعا قوسۋ» دەگەندى تاڭداڭىز. سوندا تورسىز دا اشىلادى.',
+ imgNo:'رەتى',imgName:'اتى-ٴجونى',imgGift:'سىي',fileErr:'فايل جاسالمادى، «ٴماتىندى كوشىرۋ» ٴتۇيمەسىن قولدانىڭىز.',copyFail:'كوشىرىلمەدى، ٴماتىندى باسىپ تۇرىپ كوشىرىڭىز.',
+ tabAll:'بارلىعى',tabOpen:'قايتارىلاتىن',tabDone:'ەسەپ تەڭ',stDone:'قايتارىلدى',stPart:'قالعانى {0}',stOpen:'قايتارىلماعان',manualDone:'بۇل سىي قايتارىلعان (قولمەن بەلگىلەۋ)',manualHint:'قايتارعان سىي جازىلماعان بولسا، نە باسقا پۇل ٴتۇرىمەن، زاتپەن قايتارىلسا، وسى جەردەن بەلگىلەڭىز.',progress:'قايتارىلدى {0} / {1}',homeOwe:'سىي قايتارۋ ەسەبى',homeOweN:'{0} ادامعا قايتارۋ كەرەك',homeDoneN:'{0} اداممەن ەسەپ تەڭ',dupAsk:'{0} بۇل تويدا ٴبىر رەت جازىلعان. تاعى جازاسىز با؟',dupYes:'تاعى جازۋ',undo:'كەرى قايتارۋ',statsOpen:'قايتارىلاتىنى: {0}',allDone:'ٴبارى قايتارىلدى',
+ toy:{wedding:'ۇيلەنۋ تويى',uzatu:'قىز ۇزاتۋ',sundet:'سۇندەت توي',shilde:'شىلدەحانا',tusau:'تۇساۋكەسەر',betashar:'بەتاشار',merey:'مەرەيتوي',other:'باسقا توي'},
+ rel:{kin:'تۋىس',friend:'دوس',colleague:'ارىپتەس',neighbor:'كورشى',other:'باسقا'},
+ kind:{cash:'اقشا',livestock:'مال',cloth:'ماتا / شاپان',gold:'التىن بۇيىم',other:'باسقا'},
+ animal:{sheep:'قوي',horse:'جىلقى',cow:'سيىر'},
+ cur:{CNY:'¥ يۋان',KZT:'₸ تەڭگە'}
+},
+
+kkC:{
+ _name:'Қазақша',_dir:'ltr',_html:'kk-Cyrl',_cur:'KZT',
+ app:'Той дәптері',appSub:'توي داپتەرى · 托依礼金簿',
+ myToys:'Менің тойларым',myToysS:'Келген әр сыйды жазу',given:'Мен берген сыйлар',givenS:'Өзім апарған сыйлар',people:'Барыс-келіс',peopleS:'Кіммен есеп қалай',
+ upcoming:'Алдағы тойлар',addUp:'Қосу',noUp:'Баратын той әзірге жоқ. «Қосу» батырмасын басыңыз — қанша сый қайтару керегін еске саламыз.',search:'Іздеу',stats:'Есеп',backup:'Көшірме',
+ newToy:'Жаңа той',editToy:'Тойды өзгерту',toyType:'Той түрі',customType:'Өз атауы',customPh:'Мысалы: Тоқым қағар',date:'Күні',place:'Орны',placePh:'Мысалы: Алматы / Құлжа',note:'Ескертпе',
+ save:'Сақтау',saveNext:'Сақтап, келесісін жазу',cancel:'Болдырмау',del:'Жою',edit:'Өзгерту',back:'Артқа',
+ noToys:'Әзірге той жазылмаған. Жоғарыдағы батырмамен жаңа той қосыңыз.',persons:'адам',people_n:'{0} адам',addIn:'Келген сыйды жазу',giftList:'Сый тізімі',noGifts:'Әзірге жазба жоқ. Жоғарыдағы үлкен батырманы басыңыз.',
+ giver:'Сыйлаушы',host:'Той иесі (кімнің тойы)',namePh:'Аты-жөнін жазыңыз',relL:'Кім болады',kindL:'Сый түрі',amount:'Сомасы',value:'Бағасы',optional:'(міндетті емес)',curL:'Валюта',animalL:'Мал',count:'Саны (бас)',desc:'Сипаттамасы',descPh:'Мысалы: шапан 1, алтын сырға 1 жұп',
+ recent:'Соңғы адамдар:',useAlt:'Басқа жазумен:',total:'Барлығы',givers:'Сыйлаушылар',cash:'Жиналған сома',heads:'Мал',
+ exportImg:'Сурет',copyText:'Мәтінді көшіру',download:'Сақтау / бөлісу',longPress:'Суретті басып тұрып сақтауға немесе скриншот жасап, WhatsApp тобына жіберуге болады.',
+ addOut:'Берген сыйды жазу',noOut:'Берген сый әзірге жазылмаған.',
+ searchPh:'Аты бойынша іздеу (үш жазумен де)',noPeople:'Әзірге барыс-келіс жазбасы жоқ.',noMatch:'Мұндай адам табылмады.',alsoWritten:'Басқаша жазылуы:',
+ heGave:'Ол маған берген',iGave:'Мен оған берген',owe:'Сый қайтару керек',settled:'Есеп тең',iMore:'Мен {0} артық бердім',oweDetail:'Қалғаны: {0}',nothing:'Барыс-келіс жоқ',
+ history:'Барыс-келіс тарихы',addUpFor:'Тойы бар ма? Еске салғыш қосу',
+ upTitle:'Баратын той қосу',upEdit:'Баратын той',whose:'Кімнің тойы',sug:'Ұсынылатын сый',sugFrom:'{0} соңғы рет сізге {1} берген ({2})',sugNone:'{0} бұрын сізге сый берген жазба жоқ.',sugTotal:'Барлығы алғаныңыз: {0}',plan:'Апаратын сый',
+ attended:'Барып келдім — сыйды жазу',days:'{0} күн қалды',today:'Бүгін',tomorrow:'Ертең',passed:'{0} күн өтті',
+ statsT:'Жылдық есеп',recv:'Алғаным',gave:'Бергенім',noStats:'Әзірге дерек жоқ.',toysN:'{0} той өткіздім',giftsN:'{0} жазба',
+ bkT:'Деректер көшірмесі',bkInfo:'Барлық дерек тек осы телефонда сақталады. Телефон ауыстырар алдында көшірме файлын жасап, WhatsApp-қа не бұлтқа сақтап қойыңыз.',lastBk:'Соңғы көшірме: {0}',neverBk:'Әлі көшірме жасалмаған',
+ exportJson:'Көшірме файлын жасау',copyJson:'Көшірмені мәтін ретінде көшіру',importJson:'Файлдан қалпына келтіру',pasteJson:'Мәтіннен қалпына келтіру',pastePh:'Көшірме мәтінін осында қойыңыз',restore:'Қалпына келтіру',
+ importAsk:'Көшірмеде {0} той, {1} сый жазбасы бар. Қалай қалпына келтіреміз?',merge:'Барына қосу',replace:'Толық ауыстыру',badFile:'Бұл дұрыс көшірме файлы емес.',restored:'Қалпына келтірілді',
+ bkWarn:'Көптен бері көшірме жасалмады. Деректер жоғалмас үшін осында басыңыз.',
+ saved:'Сақталды',savedN:'Сақталды, бұл {0}-ші адам',deleted:'Жойылды',copied:'Көшірілді',saveFail:'Сақталмады: телефон жады толуы мүмкін',needName:'Аты-жөнін жазыңыз',needType:'Той түрін таңдаңыз',
+ confirmDel:'Шынымен жою керек пе? Қайтару мүмкін емес.',confirmDelToy:'Осы тойды және оның {0} сый жазбасын жоясыз ба? Қайтару мүмкін емес.',
+ install:'Басты экранға қосу: браузер мәзірінен «Басты экранға қосу» таңдаңыз. Сонда интернетсіз де ашылады.',
+ imgNo:'№',imgName:'Аты-жөні',imgGift:'Сый',fileErr:'Файл жасалмады, «Мәтінді көшіру» батырмасын қолданыңыз.',copyFail:'Көшірілмеді, мәтінді басып тұрып көшіріңіз.',
+ tabAll:'Барлығы',tabOpen:'Қайтарылатын',tabDone:'Есеп тең',stDone:'Қайтарылды',stPart:'Қалғаны {0}',stOpen:'Қайтарылмаған',manualDone:'Бұл сый қайтарылған (қолмен белгілеу)',manualHint:'Қайтарған сый жазылмаса немесе басқа валютамен, затпен қайтарылса, осы жерден белгілеңіз.',progress:'Қайтарылды {0} / {1}',homeOwe:'Сый қайтару есебі',homeOweN:'{0} адамға қайтару керек',homeDoneN:'{0} адаммен есеп тең',dupAsk:'{0} бұл тойда бір рет жазылған. Тағы жазасыз ба?',dupYes:'Тағы жазу',undo:'Кері қайтару',statsOpen:'Қайтарылатыны: {0}',allDone:'Бәрі қайтарылды',
+ toy:{wedding:'Үйлену тойы',uzatu:'Қыз ұзату',sundet:'Сүндет той',shilde:'Шілдехана',tusau:'Тұсаукесер',betashar:'Беташар',merey:'Мерейтой',other:'Басқа той'},
+ rel:{kin:'Туыс',friend:'Дос',colleague:'Әріптес',neighbor:'Көрші',other:'Басқа'},
+ kind:{cash:'Ақша',livestock:'Мал',cloth:'Мата / Шапан',gold:'Алтын бұйым',other:'Басқа'},
+ animal:{sheep:'Қой',horse:'Жылқы',cow:'Сиыр'},
+ cur:{CNY:'¥ Юань',KZT:'₸ Теңге'}
+}};
+</script>
+
+<script>
+{
+/* ============ 基础设置 ============ */
+const LANGS=window.LANGS,LANG_ORDER=['zh','kkA','kkC'];
+const TOY_IDS=['wedding','uzatu','sundet','shilde','tusau','betashar','merey','other'];
+const REL_IDS=['kin','friend','colleague','neighbor','other'];
+const KIND_IDS=['cash','livestock','cloth','gold','other'];
+const ANIMAL_IDS=['sheep','horse','cow'];
+const CURS=['KZT','CNY'];
+
+/* ============ 存储：IndexedDB（失败时退回 localStorage） ============ */
+const OLD_KEY='toy-daptari-v1',MIRROR_KEY='toy-daptari-mirror';
+const blank=()=>({v:2,toys:[],gifts:[],ups:[],settings:{lang:'',lastBackup:''}});
+let DB=blank();
+const idb={
+ db:null,
+ open(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('no idb'));const r=indexedDB.open('toy-daptari',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(this.db=r.result);r.onerror=()=>rej(r.error)})},
+ get(k){return new Promise((res,rej)=>{const r=this.db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+ put(k,v){return new Promise((res,rej)=>{const tx=this.db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+};
+const norm=d=>{const b=blank();d=d||{};return{...b,...d,toys:d.toys||[],gifts:d.gifts||[],ups:d.ups||[],settings:{...b.settings,...(d.settings||{})}}};
+async function loadDB(){
+ let d=null,fromOld=false;
+ try{await idb.open();d=await idb.get('db')}catch(e){}
+ /* 同步镜像：保存后立刻关掉 App 时，IndexedDB 可能还没写完，取较新的一份 */
+ try{const m=JSON.parse(localStorage.getItem(MIRROR_KEY)||'null');if(m&&(!d||(m.savedAt||0)>(d.savedAt||0))){d=m;fromOld=true}}catch(e){}
+ if(!d){try{const s=localStorage.getItem(OLD_KEY);if(s){d=JSON.parse(s);fromOld=true}}catch(e){}}
+ DB=norm(d);
+ if(DB.settings.lang==='kk')DB.settings.lang='kkC';
+ if(!LANGS[DB.settings.lang]){const n=(navigator.language||'').toLowerCase();DB.settings.lang=n.startsWith('kk')?'kkC':'zh'}
+ if(fromOld&&idb.db){await save();try{localStorage.removeItem(OLD_KEY)}catch(e){}}
+}
+let saveQ=Promise.resolve();
+function save(){DB.savedAt=Date.now();const json=JSON.stringify(DB),snap=JSON.parse(json);
+ let mirrored=false;try{localStorage.setItem(MIRROR_KEY,json);mirrored=true}catch(e){}
+ saveQ=saveQ.then(async()=>{
+  if(idb.db){try{await idb.put('db',snap);return}catch(e){}}
+  if(!mirrored)toast(t('saveFail'))});
+ return saveQ}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ============ 文字工具 ============ */
+const L=()=>DB.settings.lang;
+const P=()=>LANGS[L()];
+const rtl=()=>P()._dir==='rtl';
+const t=(k,...a)=>{const s=P()[k]??LANGS.zh[k]??k;return typeof s==='string'?s.replace(/\{(\d)\}/g,(_,i)=>a[i]??''):s};
+const lab=(g,id)=>(P()[g]||{})[id]||(LANGS.zh[g]||{})[id]||'';
+const toyName=r=>r.type==='other'&&r.custom?r.custom:lab('toy',r.type);
+const toyChip=id=>L()==='zh'?`${esc(lab('toy',id))}<i>${esc(LANGS.kkC.toy[id])}</i>`:esc(lab('toy',id));
+const defCur=()=>P()._cur;
+/* 方向隔离符：防止从右到左时金额、名字乱序 */
+const LRI='⁦',FSI='⁨',PDI='⁩';
+const iso=s=>FSI+String(s??'')+PDI;
+const ltr=s=>LRI+String(s??'')+PDI;
+const stripIso=s=>String(s).replace(/[⁦-⁩]/g,'');
+
+/* ============ 西里尔 ⇄ 阿拉伯字母 哈萨克文转写 ============ */
+const PRE={'ٵ':'ا','ٶ':'و','ٷ':'ۇ','ٸ':'ى'}; // ٵ ٶ ٷ ٸ → 基字母
+const KEYMAP={
+ а:'a',ә:'a',б:'b',в:'v',г:'g',ғ:'gh',д:'d',е:'e',ё:'io',ж:'j',з:'z',и:'i',й:'i',к:'k',қ:'q',л:'l',м:'m',н:'n',ң:'ng',о:'o',ө:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ұ:'u',ү:'u',ф:'f',х:'h',һ:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sh',ъ:'',ы:'y',і:'y',ь:'',э:'e',ю:'iu',я:'ia',
+ 'ا':'a','أ':'a','إ':'a','آ':'a','ب':'b','ۆ':'v','ۋ':'u','گ':'g','ع':'gh','غ':'gh','د':'d','ە':'e','ه':'e','ة':'e','ج':'j','ز':'z','ي':'i','ی':'i','ك':'k','ک':'k','ق':'q','ل':'l','م':'m','ن':'n','ڭ':'ng','و':'o','ۇ':'u','ۈ':'u','پ':'p','ر':'r','س':'s','ت':'t','ف':'f','ح':'h','ھ':'h','خ':'h','چ':'ch','ش':'sh','ى':'y','ئ':'','ء':'','ٴ':'',
+ w:'u',x:'h',c:'ch',ä:'a',ö:'o',ü:'u',ı:'y',ğ:'gh',ş:'sh',ñ:'ng'
+};
+/** 搜索 / 同人识别用的“读音键”：西里尔、阿拉伯字母、拉丁写法映射到同一串 */
+function nameKey(s){
+ s=String(s||'').replace(/[ٵ-ٸ]/g,c=>PRE[c]).normalize('NFKC').toLowerCase();
+ let o='';for(const ch of s){if(ch in KEYMAP)o+=KEYMAP[ch];else if(/[ً-ٰٟـ‌‍⁦-⁩]/.test(ch))continue;else if(/[\s\-_.,·'"()]/.test(ch))o+=' ';else o+=ch}
+ return o.replace(/(.)\1+/g,'$1').replace(/\s+/g,' ').trim()}
+const C2A={а:'ا',ә:'ا',б:'ب',в:'ۆ',г:'گ',ғ:'ع',д:'د',е:'ە',ё:'يو',ж:'ج',з:'ز',и:'ي',й:'ي',к:'ك',қ:'ق',л:'ل',м:'م',н:'ن',ң:'ڭ',о:'و',ө:'و',п:'پ',р:'ر',с:'س',т:'ت',у:'ۋ',ұ:'ۇ',ү:'ۇ',ф:'ف',х:'ح',һ:'ھ',ц:'تس',ч:'چ',ш:'ش',щ:'شش',ъ:'',ы:'ى',і:'ى',ь:'',э:'ە',ю:'يۋ',я:'يا'};
+/** 西里尔 → 阿拉伯字母（软词按规则在词首加 ٴ） */
+function toArab(s){return String(s).split(/(\s+|-)/).map(w=>{const lw=w.toLowerCase();if(!/[а-яёәғқңөұүһі]/.test(lw))return w;
+ let o='';for(const ch of lw)o+=ch in C2A?C2A[ch]:ch;
+ return(/[әөүі]/.test(lw)&&!/[екгэ]/.test(lw)?'ٴ':'')+o}).join('')}
+const A2C={'ا':'а','ب':'б','ۆ':'в','گ':'г','ع':'ғ','غ':'ғ','د':'д','ە':'е','ه':'е','ج':'ж','ز':'з','ك':'к','ک':'к','ق':'қ','ل':'л','م':'м','ن':'н','ڭ':'ң','و':'о','پ':'п','ر':'р','س':'с','ت':'т','ۋ':'у','ۇ':'ұ','ف':'ф','ح':'х','خ':'х','ھ':'һ','چ':'ч','ش':'ш','ى':'ы','ی':'и'};
+const SOFT={а:'ә',о:'ө',ұ:'ү',ы:'і'};
+/** 阿拉伯字母 → 西里尔（按 ٴ / ە ك گ 判断软词） */
+function toCyr(s){return String(s).split(/(\s+|-)/).map(w=>{if(!/[؀-ۿ]/.test(w))return w;
+ const soft=/[ٴ-ٸەكگ]/.test(w);w=w.replace(/[ٵ-ٸ]/g,c=>PRE[c]).replace(/[ٴءً-ٟ]/g,'');
+ let o='';const V='аәеиоөұүыіуэюя';
+ for(const ch of w){if(ch==='ي'){o+=o&&V.includes(o[o.length-1])?'й':'и';continue}let c=A2C[ch]??ch;if(soft&&SOFT[c])c=SOFT[c];o+=c}
+ return o.charAt(0).toUpperCase()+o.slice(1)}).join('')}
+/** “另一种文字”的写法：西里尔⇄阿拉伯 */
+const altScript=s=>/[Ѐ-ӿ]/.test(s)?toArab(s):/[؀-ۿ]/.test(s)?toCyr(s):'';
+window.TOY_TRANSLIT={nameKey,toArab,toCyr};
+
+/* ============ 通用工具 ============ */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nm=s=>`<bdi>${esc(s)}</bdi>`;
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const pd=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return y?new Date(y,(m||1)-1,d||1):null};
+const fdate=s=>{const d=pd(s);if(!d)return'';const Y=d.getFullYear(),M=d.getMonth()+1,D=d.getDate();
+ return L()==='zh'?`${Y}年${M}月${D}日`:L()==='kkA'?ltr(`${Y}/${pad(M)}/${pad(D)}`):`${pad(D)}.${pad(M)}.${Y}`};
+const daysTo=s=>{const d=pd(s),n=pd(today());return d?Math.round((d-n)/864e5):0};
+/* 金额输入：东阿拉伯数字也自动转成 0-9 */
+const num=v=>{const n=parseFloat(String(v??'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[\s,，٬]/g,'').replace('٫','.'));return isFinite(n)?n:0};
+const fmtN=n=>(Math.round(n*100)/100).toLocaleString('en-US');
+const money=(n,c)=>ltr(c==='CNY'?'¥'+fmtN(n):fmtN(n).replace(/,/g,' ')+' ₸');
+const mStr=o=>{const p=CURS.filter(c=>o[c]).map(c=>money(o[c],c));return p.length?p.join(' + '):'—'};
+/* 牲畜数量：阿拉伯字母版按哈萨克语习惯写成“2 قوي”（数字在前，不用 ×，避免从右到左时符号跑位） */
+const heads=(a,n)=>rtl()?`${n} ${lab('animal',a)}`:`${lab('animal',a)} ${ltr('×'+n)}`;
+const hStr=o=>ANIMAL_IDS.filter(a=>o[a]).map(a=>heads(a,o[a])).join(rtl()?'، ':', ');
+const pk=nameKey;
+const toyById=id=>DB.toys.find(x=>x.id===id);
+const gDate=g=>g.dir==='in'?(toyById(g.toyId)?.date||g.date):g.date;
+const giftsOf=id=>DB.gifts.filter(g=>g.dir==='in'&&g.toyId===id).sort((a,b)=>a.ts-b.ts);
+const giftText=g=>{let s;
+ if(g.kind==='cash')s=money(g.amount||0,g.cur);
+ else if(g.kind==='livestock')s=heads(g.animal,g.count||1);
+ else s=lab('kind',g.kind)+(g.desc?': '+iso(g.desc):'');
+ if(g.kind!=='cash'&&g.amount)s+=` (≈${money(g.amount,g.cur)})`;
+ return s};
+function totals(list){const m={KZT:0,CNY:0},h={};for(const g of list){if(g.amount)m[g.cur]=(m[g.cur]||0)+num(g.amount);if(g.kind==='livestock')h[g.animal]=(h[g.animal]||0)+(+g.count||1)}return{m,h}}
+const mh=x=>[Object.values(x.m).some(Boolean)?mStr(x.m):'',hStr(x.h)].filter(Boolean).join(' + ')||'—';
+const mhx=(x,l)=>[mh(x)!=='—'?mh(x):'',...new Set(l.filter(g=>!g.amount&&g.kind!=='livestock'&&g.kind!=='cash').map(g=>lab('kind',g.kind)))].filter(Boolean).join(' + ')||'—';
+
+/* ============ 人情计算（按读音键合并不同文字写法的同一个人） ============ */
+function peopleMap(){const m=new Map();
+ const get=name=>{const k=pk(name);if(!k)return null;let p=m.get(k);if(!p){p={k,name:String(name).trim(),names:new Set(),rel:'',ins:[],outs:[],last:'',lastTs:0};m.set(k,p)}p.names.add(String(name).trim());return p};
+ for(const g of DB.gifts){const p=get(g.person);if(!p)continue;(g.dir==='in'?p.ins:p.outs).push(g);if(g.rel)p.rel=g.rel;const d=gDate(g)||'';if(d>p.last||(d===p.last&&g.ts>p.lastTs)){p.last=d;p.lastTs=g.ts;p.name=String(g.person).trim()}}
+ for(const u of DB.ups){const p=get(u.person);if(p&&!p.last)p.last=u.date||''}
+ return m}
+/* ============ 自动对账 ============
+   规则：对每个人，把我送他的礼合成一个“回礼池”（按币种的金额、按畜种的头数、按类型的实物件数），
+   再按时间从早到晚去抵扣他送我的礼。抵扣完的显示“已回礼”，不够的显示“还差”。
+   手动标记“已回礼”的礼不参与抵扣。 */
+const r2=n=>Math.round(n*100)/100;
+function settlePerson(p){
+ const res=new Map(),pool={m:{KZT:0,CNY:0},h:{},k:{}};
+ for(const g of p.outs){
+  if(g.kind==='livestock')pool.h[g.animal]=(pool.h[g.animal]||0)+(+g.count||1);
+  else if(g.amount)pool.m[g.cur]=(pool.m[g.cur]||0)+num(g.amount);
+  else pool.k[g.kind]=(pool.k[g.kind]||0)+1}
+ const ins=[...p.ins].sort((a,b)=>(gDate(a)||'').localeCompare(gDate(b)||'')||a.ts-b.ts);
+ for(const g of ins){let r;
+  if(g.done)r={st:'done',manual:true};
+  else if(g.kind==='livestock'){const need=+g.count||1,have=pool.h[g.animal]||0,use=Math.min(need,have);pool.h[g.animal]=have-use;
+   const restVal=g.amount?r2(num(g.amount)*(need-use)/need):0;
+   if(use>=need)r={st:'done'};
+   else if(restVal&&(pool.m[g.cur]||0)>=restVal){pool.m[g.cur]=r2(pool.m[g.cur]-restVal);r={st:'done'}}
+   else r={st:use?'part':'open',remH:{[g.animal]:need-use}}}
+  else if(g.amount){const need=num(g.amount),use=Math.min(need,pool.m[g.cur]||0);pool.m[g.cur]=r2((pool.m[g.cur]||0)-use);
+   r=use>=need?{st:'done'}:{st:use>0?'part':'open',remM:{[g.cur]:r2(need-use)}}}
+  else{const have=pool.k[g.kind]||0;if(have>0){pool.k[g.kind]=have-1;r={st:'done'}}else r={st:'open',item:lab('kind',g.kind)}}
+  res.set(g.id,r)}
+ return{res,left:pool}}
+function allStatus(){const m=new Map();for(const p of peopleMap().values())for(const[k,v]of settlePerson(p).res)m.set(k,v);return m}
+const remStr=r=>[r.remM?mStr(r.remM):'',r.remH?hStr(r.remH):'',r.item||''].filter(Boolean).join(' + ');
+function balance(p){const a=totals(p.ins),b=totals(p.outs);const{res,left}=settlePerson(p);
+ const owe={},hOwe={},items=[];let open=0;
+ for(const g of p.ins){const r=res.get(g.id);if(r.st==='done')continue;open++;
+  for(const c in r.remM||{})owe[c]=r2((owe[c]||0)+r.remM[c]);for(const k in r.remH||{})hOwe[k]=(hOwe[k]||0)+r.remH[k];if(r.item)items.push(r.item)}
+ const more={};for(const c of CURS)if((left.m[c]||0)>0.004)more[c]=left.m[c];
+ let st;
+ if(open){const parts=[Object.keys(owe).length?mStr(owe):'',hStr(hOwe),...items].filter(Boolean);st={cls:'owe',text:t('owe'),detail:parts.length?t('oweDetail',parts.join(' + ')):''}}
+ else if(p.ins.length)st={cls:'ok',text:t('settled'),detail:Object.keys(more).length?t('iMore',mStr(more)):''};
+ else if(p.outs.length)st={cls:'',text:t('iGave'),detail:mStr(b.m)};
+ else st={cls:'',text:t('nothing'),detail:''};
+ return{a,b,st,res,owe,hOwe,open}}
+function suggestFor(name){const k=pk(name);if(!k)return null;
+ const ins=DB.gifts.filter(g=>g.dir==='in'&&pk(g.person)===k).sort((x,y)=>(gDate(y)||'').localeCompare(gDate(x)||'')||y.ts-x.ts);
+ if(!ins.length)return{none:true};
+ return{last:ins.find(g=>g.amount)||ins[0],all:totals(ins)}}
+
+/* ============ 导航 ============ */
+let stack=[{v:'home',p:{}}];
+const cur=()=>stack[stack.length-1];
+function go(v,p={},replace){if(replace)stack[stack.length-1]={v,p};else{stack.push({v,p});try{history.pushState({d:stack.length},'')}catch(e){}}render(true)}
+function back(){if(stack.length>1){stack.pop();render(true)}}
+addEventListener('popstate',()=>{if(stack.length>1){stack.pop();render(true)}});
+const $app=document.getElementById('app'),$bar=document.getElementById('bar');
+
+const IC={
+back:'<svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+chev:'<svg class="chev flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+yurt:'<svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 44V26L32 8l26 18v18z"/><path d="M6 26h52"/><path d="M27 44V33h10v11"/><path d="M28 8a4 4 0 008 0"/><path d="M12 34l4-4 4 4-4 4zM44 34l4-4 4 4-4 4" stroke-width="1.2"/></svg>',
+gift:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="7" y="18" width="34" height="24" rx="1"/><path d="M5 12h38v6H5zM24 12v30"/><path d="M24 12c-4-8-14-8-12-2s12 2 12 2zM24 12c4-8 14-8 12-2s-12 2-12 2z"/></svg>',
+ppl:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="16" cy="15" r="6"/><circle cx="33" cy="15" r="6"/><path d="M5 40c0-8 5-13 11-13s11 5 11 13M22 40c0-8 5-13 11-13s11 5 11 13"/></svg>',
+search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+chart:'<svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+safe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="22" height="22"><path d="M12 5v14M5 12h14"/></svg>',
+/* 首页金丝徽章：圆环 + 四向羊角纹 + 毡房 */
+med:`<svg class="med" viewBox="0 0 120 120" fill="none" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8822f"/><stop offset=".45" stop-color="#f0d88f"/><stop offset=".6" stop-color="#c9a44c"/><stop offset="1" stop-color="#a8822f"/></linearGradient></defs>
+<g stroke="url(#gg)" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="60" r="56" stroke-width="1.2"/><circle cx="60" cy="60" r="50" stroke-width=".7"/>
+${[0,90,180,270].map(r=>`<g transform="rotate(${r} 60 60)" stroke-width="1.1"><path d="M60 10v6M60 16c0-4-4-6-7-5s-3 5 0 5 2-2 1-3M60 16c0-4 4-6 7-5s3 5 0 5-2-2-1-3"/></g>`).join('')}
+<path d="M34 82V64L60 44l26 20v18z" stroke-width="1.5"/><path d="M34 64h52" stroke-width="1.1"/><path d="M54 82V70h12v12" stroke-width="1.3"/><path d="M56 44a4 4 0 008 0" stroke-width="1.2"/><path d="M40 72l3-3 3 3-3 3zM74 72l3-3 3 3-3 3" stroke-width=".9"/><path d="M28 86h64" stroke-width=".8"/></g></svg>`};
+
+function render(top){
+ const c=cur();const V=VIEWS[c.v]||VIEWS.home;const out=V(c.p);
+ const root=document.documentElement;root.lang=P()._html;root.dir=P()._dir;
+ document.title=stripIso(t('app')+' · '+t('appSub'));
+ $bar.innerHTML=`${stack.length>1?`<button class="ib" data-act="back" aria-label="${esc(t('back'))}">${IC.back}</button>`:''}<h1>${esc(out.title||t('app'))}</h1>
+  <div class="langs" role="group" aria-label="Language">${LANG_ORDER.map(k=>`<button data-act="lang" data-l="${k}" class="${k==='kkA'?'ar':''}" lang="${LANGS[k]._html}" aria-pressed="${k===L()}">${k==='zh'?'中文':k==='kkA'?'قازاق':'Қаз'}</button>`).join('')}</div>`;
+ $app.innerHTML=out.html;
+ for(const i of $app.querySelectorAll('input:not([type]),input[type=text],input[type=search],textarea'))if(!i.hasAttribute('dir'))i.setAttribute('dir','auto');
+ if(top)scrollTo(0,0);
+ out.after&&out.after();
+}
+
+/* ============ 小组件 ============ */
+const chips=(name,ids,val,labelFn,cls='')=>`<div class="chips ${cls}">${ids.map(id=>`<label class="chip"><input type="radio" name="${name}" value="${id}" ${id===val?'checked':''}><span>${labelFn(id)}</span></label>`).join('')}</div>`;
+const toyChips=v=>chips('type',TOY_IDS,v,toyChip,'g2');
+const curChips=v=>chips('cur',['CNY','KZT'],v,id=>esc(lab('cur',id)));
+const QA={KZT:[5000,10000,20000,50000,100000],CNY:[100,200,500,1000,2000]};
+const qaHtml=()=>CURS.map(c=>`<div class="qa sh sh-${c}">${QA[c].map(n=>`<button type="button" data-act="qa" data-n="${n}">${esc(money(n,c))}</button>`).join('')}</div>`).join('');
+const nameList=()=>`<datalist id="dl-names">${[...peopleMap().values()].flatMap(p=>[...p.names]).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
+const recentChips=()=>{const seen=new Set(),r=[];for(const g of[...DB.gifts].sort((a,b)=>b.ts-a.ts)){const k=pk(g.person);if(k&&!seen.has(k)){seen.add(k);r.push(g)}if(r.length>=6)break}
+ return r.length?`<div class="hint">${esc(t('recent'))}</div><div class="qa">${r.map(g=>`<button type="button" data-act="pickName" data-name="${esc(g.person)}" data-rel="${esc(g.rel||'')}"><bdi>${esc(g.person)}</bdi></button>`).join('')}</div>`:''};
+const dayBadge=d=>{const n=daysTo(d);const s=n===0?t('today'):n===1?t('tomorrow'):n>1?t('days',n):t('passed',-n);return`<span class="badge ${n<=3&&n>=0?'owe':n<0?'':'gold'}">${esc(s)}</span>`};
+const amountInput=(v,label)=>`<input class="in mt" name="amount" dir="ltr" inputmode="decimal" autocomplete="off" value="${esc(v||'')}" aria-label="${esc(label)}">`;
+const field=(id,label,val,ph='')=>`<div class="f"><label class="l" for="${id}">${esc(label)}</label><input class="in" id="${id}" name="${id}" value="${esc(val||'')}" placeholder="${esc(ph)}"></div>`;
+const personField=(label,val,withRecent)=>`<div class="f"><label class="l" for="person">${esc(label)}</label><input class="in" id="person" name="person" list="dl-names" autocomplete="off" value="${esc(val)}" placeholder="${esc(t('namePh'))}">${nameList()}<div class="altbox"></div>${withRecent?recentChips():''}</div>`;
+
+const tabs=(f,items)=>`<div class="tabs" role="group">${items.map(([k,l,n])=>`<button data-act="tab" data-f="${k}" aria-pressed="${k===f}">${esc(l)} <small>${n}</small></button>`).join('')}</div>`;
+const stBadge=r=>!r?'':r.st==='done'?`<span class="badge ok">${esc(t('stDone'))}</span>`:r.st==='part'?`<span class="badge gold">${esc(t('stPart',remStr(r)))}</span>`:`<span class="badge owe">${esc(t('stOpen'))}</span>`;
+const giftRow=(g,n,r,sub)=>`<button class="card item gift ${r&&r.st==='done'?'done':''}" data-act="nav" data-v="giftForm" data-id="${g.id}">${n?`<span class="num">${n}</span>`:''}<span class="grow"><span class="t1">${sub?sub.t1:nm(g.person)}</span><br><span class="t2">${sub?sub.t2:esc(lab('rel',g.rel))+(g.note?' · '+nm(g.note):'')}</span></span><span class="end"><span class="amt">${esc(giftText(g))}</span>${r?'<br>'+stBadge(r):''}</span></button>`;
+
+/* ============ 页面 ============ */
+const VIEWS={
+home(){
+ const ups=DB.ups.filter(u=>!u.done).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ const pc=peopleMap().size,outs=DB.gifts.filter(g=>g.dir==='out').length;
+ const hasData=DB.gifts.length+DB.toys.length>0,lb=DB.settings.lastBackup,stale=hasData&&(!lb||daysTo(lb)<-30);
+ const tile=(v,ic,a,b,n)=>`<button class="tile" data-act="nav" data-v="${v}">${ic}<span class="grow"><b>${esc(a)}</b><small>${esc(b)} · ${esc(n)}</small></span>${IC.chev}</button>`;
+ return{title:t('app'),html:`
+ <div class="hero">${IC.med}<div class="big">${esc(t('app'))}</div><div class="rule"></div><div class="sub">${esc(t('appSub'))}</div></div>
+ <div class="tiles">
+  ${tile('toys',IC.yurt,t('myToys'),t('myToysS'),DB.toys.length)}
+  ${tile('given',IC.gift,t('given'),t('givenS'),outs)}
+  ${tile('people',IC.ppl,t('people'),t('peopleS'),t('people_n',pc))}
+ </div>
+ ${(()=>{const ps=[...peopleMap().values()].filter(x=>x.ins.length).map(balance);if(!ps.length)return'';
+   const o=ps.filter(b=>b.open),M={},H={};for(const b of o){for(const c in b.owe)M[c]=r2((M[c]||0)+b.owe[c]);for(const k in b.hOwe)H[k]=(H[k]||0)+b.hOwe[k]}
+   const sum=[Object.keys(M).length?mStr(M):'',hStr(H)].filter(Boolean).join(' + ');
+   return`<button class="card item owecard" data-act="nav" data-v="people" data-f="${o.length?'open':'done'}"><span class="grow"><span class="t2">${esc(t('homeOwe'))}</span><br><span class="big">${esc(o.length?t('homeOweN',o.length):t('allDone'))}</span><br><span class="t2">${esc(t('homeDoneN',ps.length-o.length))}</span></span>${o.length&&sum?`<span class="amt">${esc(sum)}</span>`:''}${IC.chev}</button>`})()}
+ ${stale?`<button class="warn" data-act="nav" data-v="backup">${IC.safe.replace('<svg','<svg width="30" height="30" style="flex:none;color:var(--gold2)"')}<span>${esc(t('bkWarn'))}</span></button>`:''}
+ <div class="sec">
+  <div class="sh2"><h2>${esc(t('upcoming'))}</h2><button class="btn gold sm" data-act="nav" data-v="upForm">${IC.plus}${esc(t('addUp'))}</button></div>
+  ${ups.length?ups.slice(0,8).map(upCard).join(''):`<div class="card empty">${esc(t('noUp'))}</div>`}
+ </div>
+ <div class="mini">
+  <button data-act="nav" data-v="people">${IC.search}${esc(t('search'))}</button>
+  <button data-act="nav" data-v="stats">${IC.chart}${esc(t('stats'))}</button>
+  <button data-act="nav" data-v="backup">${IC.safe}${esc(t('backup'))}</button>
+ </div>
+ <p class="hint mt">${esc(t('install'))}</p>`}},
+
+toys(){
+ const list=[...DB.toys].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ return{title:t('myToys'),html:`
+ <button class="btn gold mb" data-act="nav" data-v="toyForm">${IC.plus}${esc(t('newToy'))}</button>
+ ${list.length?list.map(x=>{const gs=giftsOf(x.id),tt=totals(gs);return`<button class="card item" data-act="nav" data-v="toy" data-id="${x.id}"><span class="grow"><span class="t1">${nm(toyName(x))}</span><br><span class="t2">${esc(fdate(x.date))}${x.place?' · '+nm(x.place):''} · ${esc(t('people_n',gs.length))}</span></span><span class="amt">${mStr(tt.m).split(' + ').map(esc).join('<br>')}</span></button>`}).join(''):`<div class="card empty">${esc(t('noToys'))}</div>`}`}},
+
+toyForm(p){
+ const x=p.id?toyById(p.id):{type:'',custom:'',date:today(),place:'',note:''};
+ return{title:p.id?t('editToy'):t('newToy'),html:`
+ <form data-form="toy" data-type="${esc(x.type)}" data-id="${p.id||''}">
+  <div class="f"><span class="l">${esc(t('toyType'))}</span>${toyChips(x.type)}</div>
+  <div class="f sh sh-custom"><label class="l" for="custom">${esc(t('customType'))}</label><input class="in" id="custom" name="custom" value="${esc(x.custom)}" placeholder="${esc(t('customPh'))}"></div>
+  <div class="f"><label class="l" for="date">${esc(t('date'))}</label><input class="in" type="date" id="date" name="date" value="${esc(x.date)}"></div>
+  ${field('place',t('place'),x.place,t('placePh'))}
+  <div class="f"><label class="l" for="note">${esc(t('note'))}</label><textarea class="in" id="note" name="note">${esc(x.note)}</textarea></div>
+  <button class="btn gold">${esc(t('save'))}</button>
+  ${p.id?`<button type="button" class="btn danger mt" data-act="delToy" data-id="${p.id}">${esc(t('del'))}</button>`:''}
+ </form>`}},
+
+toy(p){
+ const x=toyById(p.id);if(!x)return VIEWS.toys();
+ const gs=giftsOf(x.id),tt=totals(gs),hs=hStr(tt.h),S=allStatus(),f=p.f||'all';
+ const isDone=g=>S.get(g.id)?.st==='done',nDone=gs.filter(isDone).length;
+ const shown=gs.map((g,i)=>[g,i+1]).filter(([g])=>f==='all'||(f==='done')===isDone(g));
+ return{title:toyName(x),html:`
+ <div class="card">
+  <div class="item"><span class="grow"><span class="t1">${nm(toyName(x))}</span><br><span class="t2">${esc(fdate(x.date))}${x.place?' · '+nm(x.place):''}</span></span><button class="btn ghost sm" data-act="nav" data-v="toyForm" data-id="${x.id}">${esc(t('edit'))}</button></div>
+  ${x.note?`<div class="hint">${nm(x.note)}</div>`:''}
+  <div class="sum">
+   <div><small>${esc(t('givers'))}</small><b>${esc(t('people_n',gs.length))}</b></div>
+   <div><small>${esc(t('heads'))}</small><b>${esc(hs||'—')}</b></div>
+   <div><small>${esc(t('cash'))} ¥</small><b>${esc(money(tt.m.CNY||0,'CNY'))}</b></div>
+   <div><small>${esc(t('cash'))} ₸</small><b>${esc(money(tt.m.KZT||0,'KZT'))}</b></div>
+  </div>
+  ${gs.length?`<div class="hint">${esc(t('progress',nDone,gs.length))}</div><div class="prog"><i style="width:${nDone/gs.length*100}%"></i></div>`:''}
+ </div>
+ <button class="btn gold mb mt" data-act="nav" data-v="giftForm" data-dir="in" data-toy="${x.id}">${IC.plus}${esc(t('addIn'))}</button>
+ <div class="sh2 mt"><h2>${esc(t('giftList'))}</h2></div>
+ ${gs.length?tabs(f,[['all',t('tabAll'),gs.length],['open',t('tabOpen'),gs.length-nDone],['done',t('stDone'),nDone]]):''}
+ ${shown.length?shown.map(([g,n])=>giftRow(g,n,S.get(g.id))).join(''):`<div class="card empty">${esc(!gs.length?t('noGifts'):f==='open'?t('allDone'):'—')}</div>`}
+ ${gs.length?`<div class="row mt"><button class="btn ghost sm" data-act="expImg" data-id="${x.id}">${esc(t('exportImg'))}</button><button class="btn ghost sm" data-act="expTxt" data-id="${x.id}">${esc(t('copyText'))}</button></div>`:''}`}},
+
+giftForm(p){
+ const ex=p.id?DB.gifts.find(g=>g.id===p.id):null;
+ const dir=ex?ex.dir:p.dir||'out';
+ const g=ex||Object.assign({person:'',rel:'',kind:'cash',amount:'',cur:defCur(),animal:'sheep',count:1,desc:'',note:'',date:today(),type:'',custom:''},p.pre||{});
+ const toy=dir==='in'?toyById(ex?ex.toyId:p.toy):null;
+ return{title:ex?t('edit'):(dir==='in'?t('addIn'):t('addOut')),html:`
+ ${toy?`<div class="hint mb">${nm(toyName(toy))} · ${esc(fdate(toy.date))}</div>`:''}
+ <form data-form="gift" data-dir="${dir}" data-id="${ex?ex.id:''}" data-toy="${toy?toy.id:''}" data-up="${esc(p.up||'')}" data-kind="${esc(g.kind)}" data-cur="${esc(g.cur)}" data-type="${esc(g.type||'')}">
+  ${personField(dir==='in'?t('giver'):t('host'),g.person,!ex)}
+  ${dir==='out'?'<div id="sug"></div>':''}
+  <div class="f"><span class="l">${esc(t('relL'))}</span>${chips('rel',REL_IDS,g.rel,id=>esc(lab('rel',id)))}</div>
+  ${dir==='out'?`<div class="f"><span class="l">${esc(t('toyType'))}</span>${toyChips(g.type)}</div>
+  <div class="f sh sh-custom"><label class="l" for="custom">${esc(t('customType'))}</label><input class="in" id="custom" name="custom" value="${esc(g.custom||'')}" placeholder="${esc(t('customPh'))}"></div>
+  <div class="f"><label class="l" for="date">${esc(t('date'))}</label><input class="in" type="date" id="date" name="date" value="${esc(g.date)}"></div>`:''}
+  <div class="f"><span class="l">${esc(t('kindL'))}</span>${chips('kind',KIND_IDS,g.kind,id=>esc(lab('kind',id)))}</div>
+  <div class="f sh sh-live"><span class="l">${esc(t('animalL'))}</span>${chips('animal',ANIMAL_IDS,g.animal||'sheep',id=>esc(lab('animal',id)))}
+   <div class="l mt">${esc(t('count'))}</div><div class="step"><button type="button" data-act="step" data-d="-1" aria-label="−">−</button><input class="in" name="count" dir="ltr" inputmode="numeric" value="${esc(g.count||1)}"><button type="button" data-act="step" data-d="1" aria-label="+">+</button></div></div>
+  <div class="f sh sh-desc"><label class="l" for="desc">${esc(t('desc'))}</label><input class="in" id="desc" name="desc" value="${esc(g.desc||'')}" placeholder="${esc(t('descPh'))}"></div>
+  <div class="f"><span class="l"><span class="la">${esc(t('amount'))}</span><span class="lb">${esc(t('value'))} <small>${esc(t('optional'))}</small></span></span>
+   ${curChips(g.cur)}${amountInput(g.amount,t('amount'))}
+   <div class="sh sh-cash">${qaHtml()}</div></div>
+  ${field('note',t('note'),g.note)}
+  ${dir==='in'?`<div class="f"><label class="chip chk"><input type="checkbox" name="done" ${g.done?'checked':''}><span>${esc(t('manualDone'))}</span></label><div class="hint">${esc(t('manualHint'))}</div></div>`:''}
+  ${dir==='in'&&!ex?`<button class="btn gold" name="next" value="1">${esc(t('saveNext'))}</button><button class="btn ghost mt">${esc(t('save'))}</button>`:`<button class="btn gold">${esc(t('save'))}</button>`}
+  ${ex?`<button type="button" class="btn danger mt" data-act="delGift" data-id="${ex.id}">${esc(t('del'))}</button>`:''}
+ </form>`,after(){bindAlt();if(dir==='out')bindSug(document.querySelector('main form'),!!ex)}}},
+
+given(){
+ const list=DB.gifts.filter(g=>g.dir==='out').sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.ts-a.ts);
+ return{title:t('given'),html:`
+ <button class="btn gold mb" data-act="nav" data-v="giftForm" data-dir="out">${IC.plus}${esc(t('addOut'))}</button>
+ ${list.length?list.map(g=>`<button class="card item" data-act="nav" data-v="giftForm" data-id="${g.id}"><span class="grow"><span class="t1">${nm(g.person)}</span><br><span class="t2">${nm(toyName(g))} · ${esc(fdate(g.date))}</span></span><span class="amt">${esc(giftText(g))}</span></button>`).join(''):`<div class="card empty">${esc(t('noOut'))}</div>`}`}},
+
+people(p){
+ const f=p.f||'all',all=[...peopleMap().values()].map(x=>({p:x,b:balance(x)})),nO=all.filter(x=>x.b.open).length;
+ return{title:t('people'),html:`
+ <div class="search">${IC.search}<input class="in" id="q" type="search" value="${esc(p.q||'')}" placeholder="${esc(t('searchPh'))}" autocomplete="off"></div>
+ ${all.length?tabs(f,[['all',t('tabAll'),all.length],['open',t('tabOpen'),nO],['done',t('tabDone'),all.length-nO]]):''}
+ <div id="plist"></div>`,after(){const inp=document.getElementById('q');const draw=()=>{cur().p.q=inp.value;document.getElementById('plist').innerHTML=peopleList(inp.value,f,all)};inp.addEventListener('input',draw);draw()}}},
+
+person(p){
+ const per=peopleMap().get(p.k);if(!per)return VIEWS.people({});
+ const{a,b,st,res}=balance(per);
+ const all=[...per.ins,...per.outs].sort((x,y)=>(gDate(y)||'').localeCompare(gDate(x)||'')||y.ts-x.ts);
+ const ups=DB.ups.filter(u=>!u.done&&pk(u.person)===per.k);
+ const others=[...per.names].filter(n=>n!==per.name);const alt=altScript(per.name);
+ const spell=[...others,...(alt&&!others.includes(alt)?[alt]:[])];
+ return{title:per.name,html:`
+ ${spell.length?`<div class="hint mb">${esc(t('alsoWritten'))} ${spell.map(nm).join(' · ')}</div>`:''}
+ <div class="bal ${st.cls}"><div class="s">${esc(st.text)}</div>${st.detail?`<div class="d">${esc(st.detail)}</div>`:''}</div>
+ <div class="cols">
+  <div><small>${esc(t('heGave'))} (${per.ins.length})</small><b>${esc(mhx(a,per.ins))}</b></div>
+  <div><small>${esc(t('iGave'))} (${per.outs.length})</small><b>${esc(mhx(b,per.outs))}</b></div>
+ </div>
+ ${ups.map(upCard).join('')}
+ <button class="btn gold mt mb" data-act="nav" data-v="upForm" data-name="${esc(per.name)}">${IC.plus}${esc(t('addUpFor'))}</button>
+ <div class="sh2 mt"><h2>${esc(t('history'))}</h2></div>
+ ${all.map(g=>{const ty=g.dir==='in'?toyById(g.toyId):g;return giftRow(g,0,g.dir==='in'?res.get(g.id):null,{t1:`<span class="tag ${g.dir}">${esc(g.dir==='in'?t('heGave'):t('iGave'))}</span>`,t2:`${ty?nm(toyName(ty)):''} · ${esc(fdate(gDate(g)))}${g.person!==per.name?' · '+nm(g.person):''}`})}).join('')}`}},
+
+upForm(p){
+ const ex=p.id?DB.ups.find(u=>u.id===p.id):null;
+ const u=ex||{person:p.name||'',type:'',custom:'',date:today(),place:'',amount:'',cur:defCur(),note:''};
+ return{title:ex?t('upEdit'):t('upTitle'),html:`
+ <form data-form="up" data-id="${ex?ex.id:''}" data-type="${esc(u.type)}" data-cur="${esc(u.cur)}" data-kind="cash">
+  ${personField(t('whose'),u.person,false)}
+  <div id="sug"></div>
+  <div class="f"><span class="l">${esc(t('toyType'))}</span>${toyChips(u.type)}</div>
+  <div class="f sh sh-custom"><label class="l" for="custom">${esc(t('customType'))}</label><input class="in" id="custom" name="custom" value="${esc(u.custom||'')}" placeholder="${esc(t('customPh'))}"></div>
+  <div class="f"><label class="l" for="date">${esc(t('date'))}</label><input class="in" type="date" id="date" name="date" value="${esc(u.date)}"></div>
+  ${field('place',t('place'),u.place,t('placePh'))}
+  <div class="f"><span class="l">${esc(t('plan'))}</span>${curChips(u.cur)}${amountInput(u.amount,t('plan'))}<div>${qaHtml()}</div></div>
+  ${field('note',t('note'),u.note)}
+  <button class="btn gold">${esc(t('save'))}</button>
+  ${ex?`<button type="button" class="btn mt" data-act="attend" data-id="${ex.id}">${esc(t('attended'))}</button><button type="button" class="btn danger mt" data-act="delUp" data-id="${ex.id}">${esc(t('del'))}</button>`:''}
+ </form>`,after(){
+  bindAlt();bindSug(document.querySelector('form[data-form=up]'),!!u.amount)}}},
+
+stats(){
+ const ys={};const Y=y=>ys[y]=ys[y]||{in:[],out:[],toys:0};
+ for(const g of DB.gifts)Y((gDate(g)||'').slice(0,4)||'—')[g.dir].push(g);
+ for(const x of DB.toys)Y((x.date||'').slice(0,4)||'—').toys++;
+ const keys=Object.keys(ys).sort().reverse(),max={KZT:1,CNY:1},tt={},S=allStatus();
+ for(const y of keys){tt[y]={i:totals(ys[y].in),o:totals(ys[y].out)};for(const c of CURS)max[c]=Math.max(max[c],tt[y].i.m[c]||0,tt[y].o.m[c]||0)}
+ const bar=(lbl,v,c,cls)=>`<div class="br"><span>${esc(lbl)}</span><span class="tr"><span class="fl ${cls}" style="width:${Math.max(v?3:0,v/max[c]*100)}%"></span></span><b>${esc(money(v,c))}</b></div>`;
+ return{title:t('statsT'),html:keys.length?keys.map(y=>{const{i,o}=tt[y];const cs=CURS.filter(c=>i.m[c]||o.m[c]);return`<div class="card yr"><h3>${esc(y)}</h3>
+  <div class="hint">${esc(t('toysN',ys[y].toys))} · ${esc(t('recv'))} ${esc(t('giftsN',ys[y].in.length))} · ${esc(t('gave'))} ${esc(t('giftsN',ys[y].out.length))}</div>
+  ${cs.map(c=>bar(t('recv'),i.m[c]||0,c,'in')+bar(t('gave'),o.m[c]||0,c,'out')).join('')}
+  ${ys[y].in.length?(()=>{const M={},H={};let d=0;for(const g of ys[y].in){const r=S.get(g.id);if(!r||r.st==='done'){d++;continue}for(const c in r.remM||{})M[c]=r2((M[c]||0)+r.remM[c]);for(const k in r.remH||{})H[k]=(H[k]||0)+r.remH[k]}
+   const open=[Object.keys(M).length?mStr(M):'',hStr(H)].filter(Boolean).join(' + ');
+   return`<div class="hint">${esc(t('progress',d,ys[y].in.length))} · ${esc(d===ys[y].in.length?t('allDone'):t('statsOpen',open||'—'))}</div><div class="prog"><i style="width:${d/ys[y].in.length*100}%"></i></div>`})():''}
+  ${hStr(i.h)||hStr(o.h)?`<div class="hint">${esc(t('heads'))}: ${esc(t('recv'))} ${esc(hStr(i.h)||'—')} / ${esc(t('gave'))} ${esc(hStr(o.h)||'—')}</div>`:''}</div>`}).join(''):`<div class="card empty">${esc(t('noStats'))}</div>`}},
+
+backup(){
+ const lb=DB.settings.lastBackup;
+ return{title:t('bkT'),html:`
+ <div class="card"><p style="margin:0 0 10px">${esc(t('bkInfo'))}</p><span class="badge ${lb?'ok':'owe'}">${esc(lb?t('lastBk',fdate(lb)):t('neverBk'))}</span></div>
+ <button class="btn gold mb mt" data-act="expJson">${esc(t('exportJson'))}</button>
+ <button class="btn ghost mb" data-act="copyJson">${esc(t('copyJson'))}</button>
+ <button class="btn mb" data-act="impFile">${esc(t('importJson'))}</button>
+ <div class="card"><label class="l" for="paste">${esc(t('pasteJson'))}</label><textarea class="in" id="paste" dir="ltr" placeholder="${esc(t('pastePh'))}"></textarea><button class="btn ghost mt" data-act="impPaste">${esc(t('restore'))}</button></div>
+ <p class="hint">${esc(t('install'))}</p>`}}
+};
+
+/* 输入对方姓名后：查出他以前送过多少，给出建议回礼，并自动填入金额（用户改过就不再覆盖） */
+function bindSug(f,touched){const inp=f.person,amt=f.amount,box=document.getElementById('sug');if(!box)return;
+ amt.addEventListener('input',e=>{if(e.isTrusted)touched=true});
+ const upd=()=>{const s=suggestFor(inp.value);
+  if(!inp.value.trim()||!s){box.innerHTML='';return}
+  if(s.none){box.innerHTML=`<div class="sug">${esc(t('sugNone',iso(inp.value.trim())))}</div>`;return}
+  const g=s.last,ty=toyById(g.toyId);
+  box.innerHTML=`<div class="sug"><div class="l">${esc(t('sug'))}: <b>${esc(g.amount?money(g.amount,g.cur):giftText(g))}</b></div><div>${esc(t('sugFrom',iso(g.person),giftText(g),(ty?iso(toyName(ty))+' · ':'')+fdate(gDate(g))))}</div><div class="hint">${esc(t('sugTotal',mh(s.all)))}</div></div>`;
+  if(!touched&&g.amount&&(!f.dataset.kind||f.dataset.kind==='cash')){amt.value=g.amount;const r=f.querySelector(`input[name=cur][value=${g.cur}]`);if(r){r.checked=true;f.dataset.cur=g.cur}}};
+ inp.addEventListener('input',upd);inp.addEventListener('change',upd);upd()}
+
+/* 姓名输入框下方：显示另一种文字写法，点一下即可替换 */
+function bindAlt(){const f=document.querySelector('main form'),inp=f&&f.person,box=f&&f.querySelector('.altbox');if(!inp||!box)return;
+ const upd=()=>{const a=altScript(inp.value.trim());box.innerHTML=a?`<button type="button" class="alt" data-act="useAlt" data-name="${esc(a)}"><span>${esc(t('useAlt'))}</span><b><bdi>${esc(a)}</bdi></b></button>`:''};
+ inp.addEventListener('input',upd);upd()}
+
+function upCard(u){const s=suggestFor(u.person);const sg=u.amount?money(u.amount,u.cur):(s&&s.last&&s.last.amount?money(s.last.amount,s.last.cur):'');
+ return`<button class="card item" data-act="nav" data-v="upForm" data-id="${u.id}"><span class="grow"><span class="t1">${nm(u.person)}</span><br><span class="t2">${nm(toyName(u))} · ${esc(fdate(u.date))}${u.place?' · '+nm(u.place):''}</span><br>${dayBadge(u.date)}</span>${sg?`<span class="amt"><small class="t2">${esc(u.amount?t('plan'):t('sug'))}</small><br>${esc(sg)}</span>`:''}</button>`}
+
+function peopleList(q,f,all){
+ const k=pk(q),ql=q.trim().toLowerCase();
+ const list=all.filter(({p})=>!k||p.k.includes(k)||[...p.names].some(n=>pk(n).includes(k)||n.toLowerCase().includes(ql)))
+  .filter(({b})=>f==='all'||(f==='open')===!!b.open)
+  .sort((x,y)=>(!!y.b.open-!!x.b.open)||(y.p.last||'').localeCompare(x.p.last||''));
+ if(!list.length)return`<div class="card empty">${esc(!all.length?t('noPeople'):k?t('noMatch'):f==='open'?t('allDone'):'—')}</div>`;
+ return list.map(({p,b})=>{const st=b.st;const others=[...p.names].filter(n=>n!==p.name);const alt=others[0]||altScript(p.name);
+  return`<button class="card item ${b.open?'':'done'}" data-act="nav" data-v="person" data-k="${esc(p.k)}"><span class="grow"><span class="t1">${nm(p.name)}</span>${alt?` <span class="t2">(${nm(alt)})</span>`:''}<br><span class="t2">${esc(lab('rel',p.rel))}${p.rel?' · ':''}${esc(t('heGave'))} ${p.ins.length} · ${esc(t('iGave'))} ${p.outs.length}</span></span><span class="end"><span class="badge ${st.cls}">${esc(st.text)}</span>${st.detail?`<br><span class="t2">${esc(st.detail)}</span>`:''}</span></button>`}).join('')}
+
+/* ============ 弹窗 / 提示 ============ */
+let toastT;
+function toast(msg){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=msg;document.body.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),2200)}
+/* 删除后 6 秒内可以撤销 */
+function undoToast(msg,snap){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast undo';d.setAttribute('role','status');
+ d.innerHTML=`<span>${esc(msg)}</span><button type="button">${esc(t('undo'))}</button>`;
+ d.querySelector('button').onclick=()=>{DB=snap;save();d.remove();render()};
+ document.body.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),6000)}
+function dialog(html,btns){return new Promise(res=>{const m=document.createElement('div');m.className='mask';
+ m.innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${html}${btns.map(b=>`<button class="btn ${b.cls||''} mt" data-v="${b.v}">${esc(b.l)}</button>`).join('')}</div>`;
+ m.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b||e.target===m){m.remove();res(b?b.dataset.v:'')}});
+ document.body.appendChild(m);m.querySelector('button[data-v]')?.focus()})}
+const ask=async(msg,okL,danger)=>await dialog(`<p>${esc(msg)}</p>`,[{v:'ok',l:okL||t('del'),cls:danger?'danger':'gold'},{v:'',l:t('cancel'),cls:'ghost'}])==='ok';
+
+/* ============ 导出 ============ */
+async function shareOrDownload(blob,name){
+ const file=new File([blob],name,{type:blob.type});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return true}}catch(e){if(e&&e.name==='AbortError')return true}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}catch(e){toast(t('fileErr'));return false}}
+async function copy(txt){try{await navigator.clipboard.writeText(txt);toast(t('copied'));return true}catch(e){
+ const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();
+ if(ok){toast(t('copied'));return true}
+ await dialog(`<p>${esc(t('copyFail'))}</p><textarea class="in" dir="auto" style="min-height:220px" readonly>${esc(txt)}</textarea>`,[{v:'',l:t('back'),cls:'ghost'}]);return false}}
+const safeName=s=>stripIso(s).replace(/[\\/:*?"<>|\s]+/g,'_');
+
+function toyText(x){const gs=giftsOf(x.id),tt=totals(gs);
+ return stripIso([`${toyName(x)} · ${fdate(x.date)}${x.place?' · '+x.place:''}`,'',...gs.map((g,i)=>`${i+1}. ${g.person}${g.rel?' ('+lab('rel',g.rel)+')':''} — ${giftText(g)}${g.note?' · '+g.note:''}`),'',`${t('total')}: ${t('people_n',gs.length)} · ${mh(tt)}`,`— ${t('app')}`].join('\n'))}
+
+/* 礼单图片：使用当前界面语言；阿拉伯字母版从右到左排版。象牙白底 + 青金石蓝 + 金丝纹 */
+async function toyImage(x){
+ const R=rtl();
+ const F=R?'"Noto Naskh Arabic",serif':'"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif';
+ const FS=R?F:'"Playfair Display","Noto Serif SC","Songti SC",serif';
+ if(document.fonts){try{await Promise.all(R?['400','700'].map(w=>document.fonts.load(`${w} 34px "Noto Naskh Arabic"`,'ٴا ٶ ٷ ٸ ە ڭ ۆ')):[document.fonts.load('500 60px "Playfair Display"','Той')])}catch(e){}}
+ const gs=giftsOf(x.id),tt=totals(gs);const W=1080,Pd=64,RH=R?92:80,HH=360;const H=HH+110+gs.length*RH+300;
+ const c=document.createElement('canvas');c.width=W;c.height=H;c.dir=R?'rtl':'ltr';const g=c.getContext('2d');g.direction=R?'rtl':'ltr';
+ const X=v=>R?W-v:v;const A=a=>R?(a==='left'?'right':a==='right'?'left':a):a;
+ const txt=(s,x0,y0,align,font,col)=>{g.font=font;g.fillStyle=col;g.textAlign=A(align);g.fillText(s,X(x0),y0)};
+ const gold=(x0,x1)=>{const gr=g.createLinearGradient(x0,0,x1,0);gr.addColorStop(0,'#a8822f');gr.addColorStop(.45,'#f0d88f');gr.addColorStop(.6,'#c9a44c');gr.addColorStop(1,'#a8822f');return gr};
+ g.fillStyle='#f7f3ea';g.fillRect(0,0,W,H);
+ const hg=g.createRadialGradient(W/2,0,40,W/2,0,W);hg.addColorStop(0,'#17365c');hg.addColorStop(.6,'#0d2340');g.fillStyle=hg;g.fillRect(0,0,W,HH);
+ const orn=(y,s)=>{g.strokeStyle=gold(0,W);g.lineWidth=1.2*s;g.lineCap='round';for(let cx=s*32;cx<W+40;cx+=64*s){g.beginPath();
+  g.moveTo(cx,y+22*s);g.lineTo(cx,y+13*s);g.bezierCurveTo(cx,y+7*s,cx-6*s,y+4*s,cx-11*s,y+5*s);g.bezierCurveTo(cx-16*s,y+6*s,cx-17*s,y+12*s,cx-13*s,y+13*s);g.bezierCurveTo(cx-10*s,y+14*s,cx-9*s,y+10*s,cx-11*s,y+9*s);
+  g.moveTo(cx,y+13*s);g.bezierCurveTo(cx,y+7*s,cx+6*s,y+4*s,cx+11*s,y+5*s);g.bezierCurveTo(cx+16*s,y+6*s,cx+17*s,y+12*s,cx+13*s,y+13*s);g.bezierCurveTo(cx+10*s,y+14*s,cx+9*s,y+10*s,cx+11*s,y+9*s);
+  g.moveTo(cx+30*s,y+9*s);g.lineTo(cx+26*s,y+13*s);g.lineTo(cx+30*s,y+17*s);g.lineTo(cx+34*s,y+13*s);g.closePath();g.stroke()}
+  g.lineWidth=.8*s;g.beginPath();g.moveTo(0,y+22*s);g.lineTo(W,y+22*s);g.moveTo(0,y+24*s);g.lineTo(W,y+24*s);g.stroke()};
+ orn(HH-58,2);
+ txt(stripIso(t('app')),W/2,86,'center',`500 30px ${FS}`,'#d9ccaa');
+ g.fillStyle=gold(W/2-60,W/2+60);g.fillRect(W/2-60,108,120,1.5);
+ g.font=`500 64px ${FS}`;txt(fit(g,toyName(x),W-2*Pd),W/2,196,'center',`500 64px ${FS}`,gold(200,W-200));
+ g.font=`400 32px ${F}`;txt(fit(g,fdate(x.date)+(x.place?' · '+iso(x.place):''),W-2*Pd),W/2,252,'center',`400 32px ${F}`,'#f1e6c8');
+ let y=HH+64;const hf=`600 28px ${F}`;
+ txt(t('imgNo'),Pd,y,'left',hf,'#8c6a1c');txt(t('imgName'),Pd+90,y,'left',hf,'#8c6a1c');txt(t('imgGift'),W-Pd,y,'right',hf,'#8c6a1c');
+ y+=22;g.fillStyle=gold(Pd,W-Pd);g.fillRect(Pd,y,W-2*Pd,1.5);y+=6;
+ gs.forEach((r,i)=>{const by=y+RH/2+12;
+  txt(ltr(String(i+1)),Pd+10,by,'left',`500 30px ${FS}`,'#a8822f');
+  g.font=`700 34px ${F}`;txt(fit(g,iso(r.person)+(r.rel?` (${lab('rel',r.rel)})`:''),500),Pd+90,by,'left',`700 34px ${F}`,'#18202c');
+  g.font=`700 34px ${F}`;txt(fit(g,giftText(r),W-2*Pd-620),W-Pd,by,'right',`700 34px ${F}`,'#0d2340');
+  y+=RH;g.fillStyle='#e6dcc4';g.fillRect(Pd,y-1,W-2*Pd,1)});
+ y+=36;g.fillStyle='#0d2340';g.fillRect(Pd,y,W-2*Pd,170);
+ g.strokeStyle=gold(Pd,W-Pd);g.lineWidth=1.2;g.strokeRect(Pd+10,y+10,W-2*Pd-20,150);
+ txt(`${t('total')} · ${t('people_n',gs.length)}`,Pd+40,y+66,'left',`400 32px ${F}`,'#f1e6c8');
+ g.font=`700 42px ${F}`;txt(fit(g,mh(tt),W-2*Pd-80),Pd+40,y+128,'left',`700 42px ${F}`,gold(Pd,W-Pd));
+ orn(H-58,1.3);
+ return c}
+function fit(g,s,w){s=String(s);if(g.measureText(s).width<=w)return s;const tail=s.endsWith(PDI);while(s.length>1&&g.measureText(s+'…').width>w)s=s.slice(0,-1);return s+'…'+(tail?PDI:'')}
+
+/* ============ 事件 ============ */
+const ACT={
+back,
+tab(d){cur().p.f=d.f;render()},
+lang(d){if(d.l===L())return;DB.settings.lang=d.l;document.querySelector('.toast')?.remove();save();render()},
+nav(d){const p={};for(const k of['id','dir','toy','k','name','f'])if(d[k]!=null)p[k]=d[k];go(d.v,p)},
+qa(d,el){const f=el.closest('form');f.amount.value=d.n;f.amount.dispatchEvent(new Event('input'))},
+step(d,el){const i=el.parentNode.querySelector('input');i.value=Math.max(1,(parseInt(num(i.value))||1)+ +d.d)},
+pickName(d,el){const f=el.closest('form');f.person.value=d.name;f.person.dispatchEvent(new Event('input'));if(d.rel){const r=f.querySelector(`input[name=rel][value="${CSS.escape(d.rel)}"]`);if(r)r.checked=true}},
+useAlt(d,el){const f=el.closest('form');f.person.value=d.name;f.person.dispatchEvent(new Event('input'))},
+async delToy(d){if(!await ask(t('confirmDelToy',giftsOf(d.id).length),t('del'),true))return;const snap=structuredClone(DB);DB.toys=DB.toys.filter(x=>x.id!==d.id);DB.gifts=DB.gifts.filter(g=>g.toyId!==d.id);save();undoToast(t('deleted'),snap);stack=[{v:'home',p:{}},{v:'toys',p:{}}];render(true)},
+async delGift(d){if(!await ask(t('confirmDel'),t('del'),true))return;const snap=structuredClone(DB);DB.gifts=DB.gifts.filter(g=>g.id!==d.id);save();undoToast(t('deleted'),snap);back()},
+async delUp(d){if(!await ask(t('confirmDel'),t('del'),true))return;const snap=structuredClone(DB);DB.ups=DB.ups.filter(u=>u.id!==d.id);save();undoToast(t('deleted'),snap);back()},
+attend(d){const u=DB.ups.find(x=>x.id===d.id);if(!u)return;const s=suggestFor(u.person);
+ go('giftForm',{dir:'out',up:u.id,pre:{person:u.person,type:u.type,custom:u.custom,date:u.date,amount:u.amount,cur:u.cur,rel:s&&s.last?s.last.rel:'',kind:'cash',note:u.note||''}},true)},
+async expImg(d){const x=toyById(d.id);const c=await toyImage(x);const url=c.toDataURL('image/png');const name=safeName(`${toyName(x)}_${x.date}`)+'.png';
+ const v=await dialog(`<img src="${url}" alt="${esc(toyName(x))}"><p class="hint">${esc(t('longPress'))}</p>`,[{v:'s',l:t('download'),cls:'gold'},{v:'',l:t('back'),cls:'ghost'}]);
+ if(v==='s')c.toBlob(b=>b&&shareOrDownload(b,name),'image/png')},
+expTxt(d){copy(toyText(toyById(d.id)))},
+async expJson(){const ok=await shareOrDownload(new Blob([JSON.stringify(DB,null,1)],{type:'application/json'}),`toy-daptari-${today()}.json`);if(ok){DB.settings.lastBackup=today();save();render()}},
+async copyJson(){if(await copy(JSON.stringify(DB))){DB.settings.lastBackup=today();save();render()}},
+impFile(){document.getElementById('file').click()},
+impPaste(){doImport(document.getElementById('paste').value)}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=ACT[el.dataset.act];if(f){e.preventDefault();f(el.dataset,el)}});
+document.addEventListener('change',e=>{const i=e.target;if(i.type==='radio'&&i.form)i.form.dataset[i.name]=i.value});
+document.getElementById('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>doImport(r.result);r.readAsText(f);e.target.value=''});
+
+async function doImport(txt){let d;try{d=JSON.parse(txt)}catch(e){toast(t('badFile'));return}
+ if(!d||!Array.isArray(d.toys)||!Array.isArray(d.gifts)){toast(t('badFile'));return}
+ const v=await dialog(`<p>${esc(t('importAsk',d.toys.length,d.gifts.length))}</p>`,[{v:'m',l:t('merge'),cls:'gold'},{v:'r',l:t('replace'),cls:'danger'},{v:'',l:t('cancel'),cls:'ghost'}]);
+ if(!v)return;
+ if(v==='r'&&!await ask(t('confirmDel'),t('replace'),true))return;
+ const keep={...DB.settings};
+ if(v==='r'){DB=norm(d);DB.settings=keep}
+ else for(const k of['toys','gifts','ups']){const ids=new Set(DB[k].map(x=>x.id));for(const x of d[k]||[])if(x&&x.id&&!ids.has(x.id))DB[k].push(x)}
+ await save();toast(t('restored'));stack=[{v:'home',p:{}}];render(true)}
+
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const fd=new FormData(f);const g=k=>(fd.get(k)||'').toString().trim();const sub=e.submitter;
+ const type=f.dataset.form;
+ if(type==='toy'){if(!g('type')){toast(t('needType'));return}
+  const rec={type:g('type'),custom:g('type')==='other'?g('custom'):'',date:g('date')||today(),place:g('place'),note:g('note')};
+  let id=f.dataset.id;if(id)Object.assign(toyById(id),rec);else{id=uid();DB.toys.push({id,ts:Date.now(),...rec})}
+  save();toast(t('saved'));go('toy',{id},true);return}
+ if(type==='gift'){if(!g('person')){toast(t('needName'));f.person.focus();return}
+  const dir=f.dataset.dir,kind=g('kind')||'cash';
+  if(dir==='out'&&!g('type')){toast(t('needType'));return}
+  const rec={dir,person:g('person'),rel:g('rel'),kind,amount:num(g('amount'))||'',cur:g('cur')||defCur(),animal:kind==='livestock'?g('animal')||'sheep':'',count:kind==='livestock'?Math.max(1,parseInt(num(g('count')))||1):'',desc:['cloth','gold','other'].includes(kind)?g('desc'):'',note:g('note')};
+  if(dir==='out'){rec.type=g('type');rec.custom=rec.type==='other'?g('custom'):'';rec.date=g('date')||today()}
+  else{rec.toyId=f.dataset.toy;rec.date=toyById(rec.toyId)?.date||today();rec.done=fd.get('done')==='on'}
+  if(!f.dataset.id&&dir==='in'){const k=pk(rec.person),dup=giftsOf(rec.toyId).find(x=>pk(x.person)===k);
+   if(dup&&await dialog(`<p>${esc(t('dupAsk',iso(dup.person)))}</p>`,[{v:'y',l:t('dupYes'),cls:'gold'},{v:'',l:t('cancel'),cls:'ghost'}])!=='y')return}
+  const id=f.dataset.id;
+  if(id)Object.assign(DB.gifts.find(x=>x.id===id),rec);else DB.gifts.push({id:uid(),ts:Date.now(),...rec});
+  if(f.dataset.up){const u=DB.ups.find(x=>x.id===f.dataset.up);if(u)u.done=true}
+  save();
+  if(!id&&dir==='in'&&sub&&sub.name==='next'){toast(t('savedN',giftsOf(rec.toyId).length));const kc=rec.cur;render(true);const nf=document.querySelector('form[data-form=gift]');const r=nf.querySelector(`input[name=cur][value=${kc}]`);if(r){r.checked=true;nf.dataset.cur=kc}nf.person.focus();return}
+  toast(t('saved'));if(f.dataset.up){stack=[{v:'home',p:{}}];go('given',{})}else back();return}
+ if(type==='up'){if(!g('person')){toast(t('needName'));f.person.focus();return}if(!g('type')){toast(t('needType'));return}
+  const rec={person:g('person'),type:g('type'),custom:g('type')==='other'?g('custom'):'',date:g('date')||today(),place:g('place'),amount:num(g('amount'))||'',cur:g('cur')||defCur(),note:g('note')};
+  const id=f.dataset.id;if(id)Object.assign(DB.ups.find(x=>x.id===id),rec);else DB.ups.push({id:uid(),ts:Date.now(),done:false,...rec});
+  save();toast(t('saved'));back();return}
+});
+
+loadDB().then(()=>render());
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

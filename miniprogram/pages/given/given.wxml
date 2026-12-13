@@ -1,0 +1,11 @@
+<import src="/templates/rows.wxml"/>
+<view class="{{pageCls}}">
+  <lang-bar L="{{L}}" paid="{{paid}}" T="{{T}}" rtl="{{rtl}}" bind:lang="onLang"/>
+  <view class="btn gold mb mt" data-url="/pages/gift-form/gift-form?dir=out" data-guard="1" bindtap="go" hover-class="hov"><image class="ic" src="/images/plus.png"></image>{{T.addOut}}</view>
+  <view wx:for="{{rows}}" wx:key="id" class="card item" data-url="{{item.url}}" data-guard="1" bindtap="go" hover-class="hov">
+    <view class="grow"><view class="t1">{{item.t1}}</view><view class="t2">{{item.t2}}</view></view>
+    <view class="amt end">{{item.amt}}</view>
+  </view>
+  <view wx:if="{{!rows.length}}" class="card empty">{{T.noOut}}</view>
+  <template is="undo" data="{{undo,T}}"/>
+</view>

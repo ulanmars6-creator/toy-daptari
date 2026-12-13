@@ -1,0 +1,53 @@
+<import src="/templates/rows.wxml"/>
+<view class="{{pageCls}}">
+  <lang-bar L="{{L}}" paid="{{paid}}" T="{{T}}" rtl="{{rtl}}" hideOrn="{{true}}" noBanner="{{true}}" bind:lang="onLang"/>
+  <view class="hero">
+    <image class="med" src="/images/med.png"></image>
+    <text class="big">{{T.app}}</text>
+    <view class="rule"></view>
+    <text class="sub">{{T.appSub}}</text>
+    <image class="orn" src="/images/orn.png" mode="aspectFill"></image>
+  </view>
+
+  <view wx:if="{{!paid}}" class="pv" bindtap="go" data-url="/pages/unlock/unlock" hover-class="hov">
+    <image class="ic" src="/images/lock.png"></image>
+    <text class="pv-t">{{T.preview}}</text>
+    <text class="pv-b">{{T.unlockShort}}</text>
+  </view>
+
+  <view wx:for="{{tiles}}" wx:key="url" class="tile" data-url="{{item.url}}" bindtap="go" hover-class="hov">
+    <image class="ic" src="/images/{{item.ic}}.png" mode="aspectFit"></image>
+    <view class="grow"><text class="a">{{item.a}}</text><text class="b">{{item.b}}</text></view>
+    <image class="chev flip" src="/images/chev.png"></image>
+  </view>
+
+  <view wx:if="{{owe}}" class="card item owecard" data-url="{{owe.url}}" bindtap="go" hover-class="hov">
+    <view class="grow">
+      <view class="t2">{{owe.label}}</view>
+      <text class="big">{{owe.big}}</text>
+      <view class="t2">{{owe.sub}}</view>
+    </view>
+    <view wx:if="{{owe.amt}}" class="amt end">{{owe.amt}}</view>
+    <image class="chev flip" src="/images/chev.png"></image>
+  </view>
+
+  <view wx:if="{{stale && paid}}" class="warn" data-url="/pages/backup/backup" bindtap="go">
+    <image class="ic" src="/images/safe.png"></image><text>{{T.bkWarn}}</text>
+  </view>
+
+  <view class="sec">
+    <view class="sh2">
+      <text class="h2">{{T.upcoming}}</text>
+      <view class="btn gold sm" data-url="/pages/up-form/up-form" data-guard="1" bindtap="go" hover-class="hov"><image class="ic" src="/images/plus.png"></image>{{T.addUp}}</view>
+    </view>
+    <block wx:if="{{ups.length}}"><template wx:for="{{ups}}" wx:key="id" is="upCard" data="{{...item}}"/></block>
+    <view wx:else class="card empty">{{T.noUp}}</view>
+  </view>
+
+  <view class="mini">
+    <view data-url="/pages/people/people" bindtap="go" hover-class="hov"><image class="ic" src="/images/search.png"></image>{{T.search}}</view>
+    <view data-url="/pages/stats/stats" bindtap="go" hover-class="hov"><image class="ic flip" src="/images/chart.png"></image>{{T.stats}}</view>
+    <view data-url="/pages/backup/backup" bindtap="go" hover-class="hov"><image class="ic" src="/images/safe.png"></image>{{T.backup}}</view>
+  </view>
+  <template is="undo" data="{{undo,T}}"/>
+</view>

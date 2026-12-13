@@ -1,0 +1,75 @@
+<import src="/templates/form.wxml"/>
+<view class="{{pageCls}}">
+  <lang-bar L="{{L}}" paid="{{paid}}" T="{{T}}" rtl="{{rtl}}" bind:lang="onLang"/>
+  <text wx:if="{{toyLine}}" class="hint mb">{{toyLine}}</text>
+  <view class="mt"></view>
+  <template is="personField" data="{{label:dir==='in'?T.giver:T.host,f,dirs,alt,T,matches,recent}}"/>
+
+  <view wx:if="{{sug}}" class="sug">
+    <text wx:if="{{sug.none}}">{{sug.none}}</text>
+    <block wx:else>
+      <view class="l">{{sug.head}}<text class="v">{{sug.val}}</text></view>
+      <view>{{sug.from}}</view>
+      <text class="hint">{{sug.total}}</text>
+    </block>
+  </view>
+
+  <view class="f">
+    <text class="l">{{T.relL}}</text>
+    <view class="chips">
+      <view wx:for="{{o.rel}}" wx:key="id" class="chip {{f.rel===item.id?'on':''}}" data-k="rel" data-v="{{item.id}}" bindtap="pick">{{item.l}}</view>
+    </view>
+  </view>
+
+  <block wx:if="{{dir==='out'}}">
+    <template is="toyType" data="{{T,o,f,dirs}}"/>
+    <template is="dateField" data="{{T,f,dateText}}"/>
+  </block>
+
+  <view class="f">
+    <text class="l">{{T.kindL}}</text>
+    <view class="chips">
+      <view wx:for="{{o.kind}}" wx:key="id" class="chip {{f.kind===item.id?'on':''}}" data-k="kind" data-v="{{item.id}}" bindtap="pick">{{item.l}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{f.kind==='livestock'}}" class="f">
+    <text class="l">{{T.animalL}}</text>
+    <view class="chips">
+      <view wx:for="{{o.animal}}" wx:key="id" class="chip {{f.animal===item.id?'on':''}}" data-k="animal" data-v="{{item.id}}" bindtap="pick">{{item.l}}</view>
+    </view>
+    <text class="l mt">{{T.count}}</text>
+    <view class="step">
+      <view class="sb" data-d="-1" bindtap="step">−</view>
+      <input class="in" type="number" value="{{f.count}}" data-k="count" bindinput="inp"/>
+      <view class="sb" data-d="1" bindtap="step">+</view>
+    </view>
+  </view>
+
+  <view wx:if="{{f.kind==='cloth'||f.kind==='gold'||f.kind==='other'}}" class="f">
+    <text class="l">{{T.desc}}</text>
+    <input class="in" value="{{f.desc}}" data-k="desc" bindinput="inp" placeholder="{{T.descPh}}" placeholder-class="ph" style="text-align:{{dirs.desc==='rtl'?'right':'left'}}"/>
+  </view>
+
+  <view class="f">
+    <text class="l">{{f.kind==='cash'?T.amount:T.value}} <text wx:if="{{f.kind!=='cash'}}" class="o">{{T.optional}}</text></text>
+    <template is="money" data="{{o,f,rtl,showQa:f.kind==='cash'}}"/>
+  </view>
+
+  <template is="textField" data="{{label:T.note,val:f.note,k:'note',ph:'',d:dirs.note}}"/>
+
+  <view wx:if="{{dir==='in'}}" class="f">
+    <view class="chip chk {{f.done?'on':''}}" data-k="done" bindtap="toggle">
+      <view class="box"><image wx:if="{{f.done}}" class="ic" src="/images/check-d.png"></image></view>
+      <text>{{T.manualDone}}</text>
+    </view>
+    <text class="hint">{{T.manualHint}}</text>
+  </view>
+
+  <block wx:if="{{dir==='in' && !isEdit}}">
+    <view class="btn gold" data-next="1" bindtap="submit" hover-class="hov">{{T.saveNext}}</view>
+    <view class="btn ghost mt" data-next="0" bindtap="submit" hover-class="hov">{{T.save}}</view>
+  </block>
+  <view wx:else class="btn gold" data-next="0" bindtap="submit" hover-class="hov">{{T.save}}</view>
+  <view wx:if="{{isEdit}}" class="btn danger mt" bindtap="del" hover-class="hov">{{T.del}}</view>
+</view>
