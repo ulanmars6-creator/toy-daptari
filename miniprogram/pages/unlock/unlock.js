@@ -54,7 +54,7 @@ P({
         wx.requestVirtualPayment({ signData: r.signData, paySig: r.paySig, signature: r.signature, mode: r.mode, success: resolve, fail: reject });
       }).then(function () { return self.poll(); }, function (e) {
         /* 失败回调里也查一次：极少数情况下实际已付款 */
-        if (e && e.errCode === -2) { finish(T.payFail); return; }
+        if (e && e.errCode === -2) { finish(); return; } // 用户自己取消：不提示
         return self.poll(2).then(function (ok) { if (!ok) throw e; });
       });
     }).catch(function (e) {

@@ -100,6 +100,12 @@ Object.assign(process.env, { WX_APPSECRET: 'SECRET', XPAY_OFFER_ID: '1450000001'
   console.log('refund OK');
 
   // ---- 7. 兑换码（审核体验 / 送亲友），错误次数限制 ----
+  // 退过款的用户输错兑换码：只记错误次数，不清掉原有字段
+  CTX = { OPENID: 'oB', APPID: 'wxAPP' };
+  const before = Object.keys(DBS.users.oB);
+  assert.deepEqual(await pay({ action: 'redeem', code: 'wrong' }), { paid: false });
+  for (const k of before) assert.ok(k in DBS.users.oB, 'redeem wiped field ' + k);
+  assert.equal(DBS.users.oB.redeemFails, 1);
   CTX = { OPENID: 'oC', APPID: 'wxAPP' };
   assert.deepEqual(await pay({ action: 'redeem', code: 'nope' }), { paid: false });
   assert.deepEqual(await pay({ action: 'redeem', code: 'review-01' }), { paid: true });

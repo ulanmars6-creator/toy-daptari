@@ -28,9 +28,9 @@ const strip=s=>String(s).replace(/[⁦-⁩]/g,'');
  // iOS 旧版微信：提示更新，不发起
  H.setPlatform('ios');global.WXVER='8.0.50';let u=load('unlock');log.length=0;u.pay();await tick(20);
  assert.ok(log.some(x=>x[0]==='modal'),'ios update prompt');assert.ok(!log.some(x=>x[0]==='requestVirtualPayment'));
- // 取消付款：不解锁
+ // 取消付款：不解锁、不弹提示、按钮恢复可点
  global.WXVER='8.0.70';global.PAY_CANCEL=true;u=load('unlock');log.length=0;u.pay();await tick(50);
- assert.ok(log.some(x=>x[0]==='requestVirtualPayment'));assert.ok(!store.paid());assert.ok(log.some(x=>x[0]==='toast'&&x[1]===u.data.T.payFail));
+ assert.ok(log.some(x=>x[0]==='requestVirtualPayment'));assert.ok(!store.paid());assert.ok(!log.some(x=>x[0]==='toast'),'cancel shows no toast');assert.ok(!u.data.busy,'button usable again');
  // 兑换码错误
  u.doRedeem();u.redeemIn(H.ev({},{value:'WRONG'}));u.doRedeem();await tick(10);assert.ok(!store.paid());
  // iOS 新版微信正常付款

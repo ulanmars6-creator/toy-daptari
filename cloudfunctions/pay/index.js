@@ -78,16 +78,18 @@ exports.main = async (event) => {
   }
 
   if (event.action === 'redeem') {
+    /* 已有记录只改这几个字段（保留退款记录等其他字段）；没有记录才新建 */
+    const saveUser = (u, data) => u ? users.doc(OPENID).update({ data }) : users.doc(OPENID).set({ data });
     const u = await getUser(OPENID);
     if (u && u.paid) return { paid: true };
     if ((u && u.redeemFails || 0) >= 10) return { paid: false, error: 'locked' };
     const codes = String(process.env.REDEEM_CODES || '').split(',').map((c) => c.trim()).filter(Boolean);
     const input = String(event.code || '').trim().toUpperCase();
     if (input && codes.some((c) => safeEq(c.toUpperCase(), input))) {
-      await users.doc(OPENID).set({ data: { paid: true, paidAt: db.serverDate(), via: 'redeem', redeemCode: input } });
+      await saveUser(u, { paid: true, paidAt: db.serverDate(), via: 'redeem', redeemCode: input });
       return { paid: true };
     }
-    await users.doc(OPENID).set({ data: { paid: false, redeemFails: ((u && u.redeemFails) || 0) + 1 } });
+    await saveUser(u, { paid: false, redeemFails: ((u && u.redeemFails) || 0) + 1 });
     return { paid: false };
   }
 
